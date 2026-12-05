@@ -2,7 +2,7 @@ echo "Install Omarchy's browser extensions in Google Chrome, which ignores --loa
 
 # Only for machines that already chose Chrome: Chromium and every other browser
 # stay exactly as they are, and nobody is moved to Chrome.
-omarchy-pkg-present google-chrome || exit 0
+omarchy-pkg-present google-chrome-stable || exit 0
 
 source "$OMARCHY_PATH/install/helpers/browser-policy.sh"
 

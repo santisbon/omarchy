@@ -6,7 +6,7 @@ for req in \
   /etc/systemd/system/user-.slice.d/10-omarchy-memory.conf \
   /etc/systemd/system/user@.service.d/20-omarchy-memory.conf; do
   if [[ ! -f $req ]]; then
-    echo "Waiting for the omarchy-settings package that ships $req" >&2
+    echo "Waiting for the omarchy-config package that ships $req" >&2
     exit 75
   fi
 done

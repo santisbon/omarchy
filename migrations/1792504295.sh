@@ -11,7 +11,7 @@ omarchy-cmd-missing mise && exit 0
 tools=$(omarchy-mise-default-tools list)
 [[ -n $tools ]] || exit 0
 if ! grep -qxF qwen <<<"$tools"; then
-  echo "Waiting for the omarchy-settings package that declares the new coding agents" >&2
+  echo "Waiting for the omarchy-config package that declares the new coding agents" >&2
   exit 75
 fi
 

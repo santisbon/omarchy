@@ -2,10 +2,10 @@ echo "Stop suspending a docked laptop on external power when its display blinks"
 
 dropin=/etc/systemd/logind.conf.d/30-lid-external-power.conf
 
-# A dev checkout can run ahead of omarchy-settings: reloading or rebooting
+# A dev checkout can run ahead of omarchy-config: reloading or rebooting
 # before the drop-in lands changes nothing, so stay pending until it does.
 if [[ ! -r $dropin ]]; then
-  echo "Waiting for omarchy-settings to ship $dropin"
+  echo "Waiting for omarchy-config to ship $dropin"
   exit 75
 fi
 

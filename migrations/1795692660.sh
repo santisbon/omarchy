@@ -7,11 +7,11 @@ echo "Update the bar clock as soon as the time or timezone changes"
 
 timer=omarchy-clock-resync.timer
 
-# omarchy-settings ships the timer and its service. A dev checkout can run ahead
+# omarchy-config ships the timer and its service. A dev checkout can run ahead
 # of that package, so wait for it rather than enable units that are not there.
 for unit in omarchy-clock-resync.service "$timer"; do
   if [[ ! -f /usr/lib/systemd/user/$unit ]]; then
-    echo "Waiting for the omarchy-settings package that ships $unit" >&2
+    echo "Waiting for the omarchy-config package that ships $unit" >&2
     exit 75
   fi
 done

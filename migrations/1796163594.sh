@@ -9,7 +9,7 @@ config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/cliamp"
 
 shipped="$OMARCHY_PATH/config/cliamp/config.toml"
 if [[ ! -f $shipped ]]; then
-  echo "Waiting for omarchy-settings to ship $shipped"
+  echo "Waiting for omarchy-config to ship $shipped"
   exit 75
 fi
 

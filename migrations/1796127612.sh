@@ -8,4 +8,12 @@ if grep -qF '@{HOME}/.local/share/omarchy/agent-accounts/bin' "$pam_env"; then
   sudo sed -i 's|@{HOME}/\.local/share/omarchy/agent-accounts/bin|@{HOME}/.local/state/omarchy/agent-accounts/bin|' "$pam_env"
 fi
 
+# The PATH line written by install/config/ssh-command-path.sh before the
+# dispatchers existed puts mise's shims right after ${PATH}; the dispatchers go
+# in front of them, as on a new install.
+if grep -qE '^PATH[[:space:]]+DEFAULT=\$\{PATH\}:@\{HOME\}/\.local/share/mise/shims' "$pam_env" &&
+  ! grep -qF '@{HOME}/.local/state/omarchy/agent-accounts/bin' "$pam_env"; then
+  sudo sed -i -E 's|^(PATH[[:space:]]+DEFAULT=\$\{PATH\}:)(@\{HOME\}/\.local/share/mise/shims)|\1@{HOME}/.local/state/omarchy/agent-accounts/bin:\2|' "$pam_env"
+fi
+
 omarchy-agent-account-dispatch

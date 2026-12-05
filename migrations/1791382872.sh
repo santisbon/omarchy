@@ -54,7 +54,7 @@ remove_legacy_wrapper() {
 # The settings package ships the tool declarations. Until it has, stay pending
 # and leave the old wrappers working.
 if [[ ! -f ${OMARCHY_MISE_CONFIG_PATH:-/etc/mise/conf.d/omarchy-tools.toml} ]]; then
-  echo "Waiting for the omarchy-settings package that declares the default mise tools" >&2
+  echo "Waiting for the omarchy-config package that declares the default mise tools" >&2
   exit 75
 fi
 
