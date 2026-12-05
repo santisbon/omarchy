@@ -2,11 +2,11 @@
 
 Read this when starting an app from the omarchy-make-app skill. Replace `<name>` with the app's name and `<Name>` with its display name. These come from Omacut, Monologue, and the other Omarchy apps (MIT, David Heinemeier Hansson); keep that attribution in the LICENSE of any app that copies them.
 
-The files marked **shared** are identical in every Omarchy app, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and its recipe in omarchy-pkgs instead. A fix to one goes here first, then to every app.
+The files marked **shared** are identical in every Omarchy app, byte for byte: copy them as they are, with nothing to replace, and put what is particular to the app in `CMakeLists.txt` and `apt.packages` instead. A fix to one goes here first, then to every app.
 
 ## `CMakeLists.txt`
 
-Add `Multimedia`, `Concurrent`, `Svg`, or other modules only when the app uses them, in both `find_package` and `target_link_libraries`. An app with several test binaries adds an `add_executable`, `add_test`, and `set_tests_properties` for each; the offscreen property is what lets a bare `ctest` (the package's `check()`, an IDE) run them without `bin/test`. The install rules are what `cmake --install` and the package both use.
+Add `Multimedia`, `Concurrent`, `Svg`, or other modules only when the app uses them, in both `find_package` and `target_link_libraries`. An app with several test binaries adds an `add_executable`, `add_test`, and `set_tests_properties` for each; the offscreen property is what lets a bare `ctest` (an IDE, a packager's build) run them without `bin/test`. The install rules are what `cmake --install` uses.
 
 ```cmake
 cmake_minimum_required(VERSION 3.21)
@@ -80,7 +80,7 @@ QT_QPA_PLATFORM=offscreen ctest --test-dir "$root/build" --output-on-failure --n
 
 ## `.github/workflows/test.yml`
 
-Shared. It builds and tests on Arch, as an ordinary user with a desktop's locale, installing what the app's recipe in omarchy-pkgs lists, so it goes green once that recipe has landed.
+Shared. It builds and tests on Ubuntu 26.10, the release Omarchy runs on, with the Qt users have, as an ordinary user with a desktop's locale, installing the Ubuntu packages the app's `apt.packages` lists.
 
 ```yaml
 name: Test
@@ -97,24 +97,24 @@ jobs:
   test:
     name: Build and test
     runs-on: ubuntu-latest
-    # The app ships as an Arch package built against Arch's Qt, so it's tested there.
-    container: archlinux:latest
+    # The app runs on Ubuntu 26.10 and its Qt, so it's tested there.
+    container: ubuntu:stonking
     defaults:
       run:
         shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
     steps:
       - name: Install git for the checkout
-        run: pacman -Syu --noconfirm --needed git
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git
 
       - uses: actions/checkout@v4
 
-      - name: Install the package's dependencies
-        # The package lives in omarchy-pkgs, so its PKGBUILD is the one list of what the app needs and CI reads it rather than keeping a copy.
+      - name: Install the app's dependencies
+        # apt.packages is the one list of what the app needs, so CI reads it rather than keeping a copy.
         run: |
-          curl -fsSL "https://raw.githubusercontent.com/omacom/omarchy-pkgs/master/pkgbuilds/${{ github.event.repository.name }}/PKGBUILD" -o "$RUNNER_TEMP/PKGBUILD"
-          source "$RUNNER_TEMP/PKGBUILD"
-          deps=("${depends[@]}" "${makedepends[@]}" "${checkdepends[@]}")
-          pacman -S --noconfirm --needed base-devel cmake dbus "${deps[@]%%[<>=]*}"
+          mapfile -t deps < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' apt.packages)
+          apt-get install -y --no-install-recommends build-essential cmake dbus locales "${deps[@]}"
 
       - name: Set up a user and a locale like a desktop's
         # Root can read any file, so tests about unreadable ones need an ordinary user, with a second group for tests that change a file's group; and the container generates no locale.
@@ -123,7 +123,7 @@ jobs:
           groupadd other
           usermod -aG other tester
           chown -R tester .
-          sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
+          sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
           locale-gen
 
       - name: Build
@@ -1388,52 +1388,27 @@ The icon is a single square SVG. Start from a rounded square in the accent and d
 
 The MIT license, with the user's name and the year, keeping the attribution above for the files that came from here. The install rules ship it, so it must exist.
 
-## The recipe in omarchy-pkgs: `pkgbuilds/<name>/PKGBUILD`
+## `apt.packages`
 
-This lives in `omacom/omarchy-pkgs`, not in the app, and is added once the app has a release (the skill's *README and release*). It builds from the release tarball, runs the tests, and installs through the same rules as `cmake --install`. Add `ffmpeg`, `qt6-multimedia`, or other packages to `depends` when the app uses them, and whatever only the tests need (fonts, codecs, tools) to `checkdepends`. Run `updpkgsums` to fill the checksum.
+The app's one list of dependencies: one Ubuntu package per line, `#` starting a comment. CI installs exactly these, so list everything the app needs to build, run and test, including what only the tests need (a font, a codec, a tool): the CI container has no fonts at all until one is listed. Add `qt6-multimedia-dev`, `ffmpeg` or other packages when the app uses them.
 
-```bash
-pkgname=<name>
-pkgver=0.1.0
-pkgrel=1
-pkgdesc='One line on what it does'
-arch=('x86_64' 'aarch64')
-url='https://github.com/<owner>/<name>'
-license=('MIT')
-options=('!debug')
-depends=('hicolor-icon-theme' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'qt6-wayland' 'xdg-desktop-portal')
-makedepends=('cmake' 'gcc' 'make')
-checkdepends=()
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=()
+```text
+# Build
+qt6-base-dev
+qt6-declarative-dev
+qt6-svg-dev
+qt6-wayland-dev
 
-build() {
-  cd "$srcdir/$pkgname-$pkgver"
-  ./bin/build
-}
+# Run: the QML modules the app imports, and its icon and portal
+qml6-module-qtquick
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+qml6-module-qtquick-window
+qml6-module-qtqml-workerscript
+qt6-qpa-plugins
+hicolor-icon-theme
+xdg-desktop-portal
 
-check() {
-  cd "$srcdir/$pkgname-$pkgver"
-  ctest --test-dir build --output-on-failure
-}
-
-package() {
-  cd "$srcdir/$pkgname-$pkgver"
-  DESTDIR="$pkgdir" cmake --install build --prefix /usr
-}
-```
-
-And `pkgbuilds/<name>/.omarchy/package.json`, so each new release becomes a package update on its own:
-
-```json
-{
-  "source": "local",
-  "auto_merge": true,
-  "upstream": {
-    "watch": {
-      "github": "<owner>/<name>",
-      "pattern": "v(?P<version>[0-9]+(?:\\.[0-9]+)*)"
-    }
-  }
-}
+# Test
+qml6-module-qttest
 ```

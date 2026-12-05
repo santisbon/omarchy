@@ -1,7 +1,7 @@
 ---
 name: omarchy-make-app
 description: >
-  Build a new desktop app for Omarchy the way Omarchy's own apps are built (Omacut, Monologue, Hype, Signed, Folio, Plain, Omawrite, Omacalc): C++ and Qt Quick, built with CMake into a single binary, following the Omarchy theme and language live, tested offscreen on every push, and packaged in omarchy-pkgs so it shows up in the app launcher. Use when asked to make, build, or scaffold an app, tool, utility, or GUI program for the desktop. Triggers: new app, make me an app, desktop app, GUI, Qt, QML, Qt Quick, C++ app, CMake, app launcher entry, PKGBUILD for my app.
+  Build a new desktop app for Omarchy the way Omarchy's own apps are built (Omacut, Monologue, Hype, Signed, Folio, Plain, Omawrite, Omacalc): C++ and Qt Quick, built with CMake into a single binary, following the Omarchy theme and language live, tested offscreen on every push, and installed with `cmake --install` so it shows up in the app launcher. Use when asked to make, build, or scaffold an app, tool, utility, or GUI program for the desktop. Triggers: new app, make me an app, desktop app, GUI, Qt, QML, Qt Quick, C++ app, CMake, app launcher entry.
 ---
 
 # Building an Omarchy App
@@ -42,10 +42,10 @@ src/resources.qrc            compiles the QML, the icon, and the catalogs into t
 src/i18n/<code>.json         en.json lists every string; one catalog per language
 tests/<name>_tests.cpp
 share/<name>.desktop  share/<name>.svg
-README.md  LICENSE  .gitignore
+README.md  LICENSE  .gitignore  apt.packages
 ```
 
-`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No `PKGBUILD` and no `bin/install` in the app's repository: the package lives in `omacom/omarchy-pkgs` (see *README and release*), and `cmake --install` covers trying the app in the launcher before then.
+`src/` stays flat, and a new file there needs no change to `CMakeLists.txt`. No build directories checked in, no generated files committed. No `bin/install` in the app's repository: `cmake --install` puts the app in the launcher, and `apt.packages` lists the Ubuntu packages it needs (see *README and release*).
 
 ## How the pieces split
 
@@ -85,7 +85,7 @@ QML only reports a property that doesn't exist (`padding` on a `Rectangle`, `wra
 
 Tests can't tell a cramped or clipped layout from a good one, so look at the window after every change to `Main.qml`, in each of its modes: `omarchy agent look app -- ./build/<name>` has the app draw itself offscreen (the template's `main.cpp` does this when `OMARCHY_LOOK_SCREENSHOT` is set) and prints the image's path and what the app logged, and `--keys "Space 3"` presses those keys through the window's `Shortcut`s first. `--theme catppuccin-latte` and `--language da` show it in another theme or language without changing the user's. Open the image and fix anything cut off, overlapping, empty, or hard to read before moving on. Never run the app itself from your shell: its window never closes, and the command never returns.
 
-A test binary that isn't registered with `add_test` never runs, and `ctest` with nothing to run passes, so register each one. A test that needs a tool CI may lack fails without it rather than skipping, or a green run proves nothing. Whatever a test needs beyond the app's own dependencies (a font, a codec, a tool) is a `checkdepends` in the app's recipe in omarchy-pkgs, which is where CI reads it from: the CI container has no fonts at all until one is listed.
+A test binary that isn't registered with `add_test` never runs, and `ctest` with nothing to run passes, so register each one. A test that needs a tool CI may lack fails without it rather than skipping, or a green run proves nothing. Whatever a test needs beyond the app's own dependencies (a font, a codec, a tool) goes in `apt.packages`, which is where CI reads it from: the CI container has no fonts at all until one is listed.
 
 ## Loop
 
@@ -122,6 +122,5 @@ Done is the app doing its one job: `bin/test` green, each look above checked onc
 ## README and release
 
 - The README opens with a screenshot of the app doing its job. Grab it from the offscreen harness, with the default accent so it doesn't depend on the current theme, and with made-up content: never the user's name, signature, files, or other personal data.
-- The package lives in `omacom/omarchy-pkgs`, never in the app's repository. To ship: tag `v<version>` and make a GitHub release, then add the recipe under `pkgbuilds/<name>/` as `templates.md` shows, building from the release tarball, with `.omarchy/package.json` set to `"source": "local"`, `"auto_merge": true`, and an `upstream.watch` on the GitHub repo so later releases sync on their own. omarchy-pkgs merges a collaborator's package pull request by itself once its build is green, so open one as a draft when it isn't meant to land yet.
-- That recipe is the app's one list of dependencies: the app's CI reads `depends`, `makedepends`, and `checkdepends` from it rather than keeping a copy. Until the recipe has landed, CI fails at installing them and `bin/test` is the check. A new dependency, a test-only one included, goes into the recipe along with the code that needs it.
-- Only once that package is published can Omarchy install it: `install/omarchy-base.packages`, the preinstall scripts, and a migration for existing machines.
+- To ship: tag `v<version>` and make a GitHub release. Others install it from a checkout with `bin/build` and `cmake --install build --prefix ~/.local`; Omarchy itself installs an app only once its maintainers package it in the distro's apt repository.
+- `apt.packages` is the app's one list of dependencies: CI installs exactly what it lists rather than keeping a copy. A new dependency, a test-only one included, goes into it along with the code that needs it.
