@@ -29,7 +29,8 @@ pty_script_pid=$!
 # the folder it shows.
 files_dir="$test_tmp/Pictures"
 mkdir -p "$files_dir"
-cp "$(command -v sleep)" "$stub_bin/folio"
+# uutils' sleep is a multi-call binary that goes by its file name, so a copy needs GNU's.
+cp "$(command -v gnusleep || command -v sleep)" "$stub_bin/folio"
 (cd "$files_dir" && exec "$stub_bin/folio" 30) &
 files_pid=$!
 

@@ -15,14 +15,8 @@ cleanup() {
 trap cleanup EXIT
 mkdir -p "$tmp/bin"
 
-# pgrep reports the pids listed in $TEST_STATE/running, as a recorder search would.
-cat >"$tmp/bin/pgrep" <<'SH'
-#!/bin/bash
-printf '%s\n' "$*" >"$TEST_STATE/pgrep-args"
-[[ -s $TEST_STATE/running ]] || exit 1
-cat "$TEST_STATE/running"
-SH
-chmod +x "$tmp/bin/pgrep"
+# The script reads each process's name from $proc_root/<pid>/comm, as Linux
+# gives it (cut to 15 characters), and confirms it with the executable link.
 export TEST_STATE="$tmp"
 
 # A fake /proc gives each pid the executable link only Linux provides.
@@ -31,11 +25,17 @@ exe() {
   ln -sfn "$2" "$tmp/proc/$1/exe"
 }
 
+# Only the pids given are running recorders: every other fake process loses
+# its name, and each given one is named after its executable as Linux names it.
 recorders() {
-  local pid
-  printf '%s\n' "$@" >"$tmp/running"
+  local pid name
+  rm -f "$tmp"/proc/*/comm
   for pid; do
     [[ -L $tmp/proc/$pid/exe ]] || exe "$pid" /usr/bin/gpu-screen-recorder
+    name=$(readlink "$tmp/proc/$pid/exe")
+    name=${name% (deleted)}
+    name=${name##*/}
+    printf '%s\n' "${name:0:15}" >"$tmp/proc/$pid/comm"
   done
 }
 
@@ -77,15 +77,16 @@ wait_dead() {
   ! alive "$1"
 }
 
-: >"$tmp/running"
+mkdir -p "$tmp/proc"
 [[ $(run) == 1 ]] || fail "no recorder running exits 1"
 [[ $(run --pid 123) == 1 ]] || fail "a pid with no recorder running exits 1"
 pass "no recorder running exits 1"
 
 recorders 4242
 [[ $(run) == 0 ]] || fail "a running recorder exits 0"
-[[ $(<"$tmp/pgrep-args") == "-u $UID -x gpu-screen-reco(rder)?|wf-recorder" ]] ||
-  fail "recorders are found by the current user's process name" "$(<"$tmp/pgrep-args")"
+exe 4141 /usr/bin/gpu-screen-recorder
+printf 'bash\n' >"$tmp/proc/4141/comm"
+[[ $(run --pid 4141) == 1 ]] || fail "recorders are found by their process name"
 pass "a running recorder exits 0"
 
 recorders 4242 4343
@@ -134,7 +135,7 @@ recorders 5001
 [[ $(run) == 1 ]] || fail "a process named like a recorder but running another executable is not a recorder"
 [[ $(run --pid 5001) == 1 ]] || fail "--pid of a recorder-prefixed helper exits 1"
 recorders 5003
-rm -rf "$tmp/proc/5003"
+rm -f "$tmp/proc/5003/exe"
 [[ $(run) == 1 ]] || fail "a candidate whose executable cannot be read is not a recorder"
 recorders 5002
 [[ $(run) == 0 ]] || fail "a recorder whose executable an upgrade replaced is still a recorder"
@@ -163,7 +164,7 @@ for args in "--pid" "--pid abc" "--pid -1" "--pid 12x" "--signal" "--signal TERM
 done
 pass "invalid arguments print usage and exit 2"
 
-# The real pgrep sees Linux's 15-character process names, which cut
+# The real /proc holds Linux's 15-character process names, which cut
 # gpu-screen-recorder short.
 if [[ -r /proc/self/comm ]]; then
   mkdir -p "$tmp/real"
@@ -179,11 +180,11 @@ if [[ -r /proc/self/comm ]]; then
   echo "$wf" >"$tmp/wf.pid"
   disown -a
   sleep 0.2
-  "$SCRIPT" --pid "$gpu" || fail "the real pgrep finds gpu-screen-recorder"
-  "$SCRIPT" --pid "$wf" || fail "the real pgrep finds wf-recorder"
-  "$SCRIPT" --pid "$gpu" --pid "$wf" --signal KILL || fail "the real pgrep signals both recorders"
+  "$SCRIPT" --pid "$gpu" || fail "the real /proc shows gpu-screen-recorder"
+  "$SCRIPT" --pid "$wf" || fail "the real /proc shows wf-recorder"
+  "$SCRIPT" --pid "$gpu" --pid "$wf" --signal KILL || fail "both real recorders are signalled"
   wait_dead "$gpu" && wait_dead "$wf" || fail "the real recorders are killed"
-  pass "the real pgrep finds and signals both recorders by name"
+  pass "the real /proc finds and signals both recorders by name"
 else
-  skip "the real pgrep finds and signals both recorders by name (needs Linux /proc)"
+  skip "the real /proc finds and signals both recorders by name (needs Linux /proc)"
 fi

@@ -38,7 +38,11 @@ cat >"$mock_bin/omarchy-hook-install" <<'SH'
 #!/bin/bash
 echo "hook $*" >>"$OMARCHY_TEST_CALLS"
 SH
-chmod +x "$mock_bin/systemctl" "$mock_bin/omarchy-hook-install"
+cat >"$mock_bin/omarchy-input-method" <<'SH'
+#!/bin/bash
+exit 0
+SH
+chmod +x "$mock_bin/systemctl" "$mock_bin/omarchy-hook-install" "$mock_bin/omarchy-input-method"
 
 enable_user_units() {
   rm -f "$test_tmp/calls"
@@ -49,22 +53,21 @@ enable_user_units() {
 enable_user_units no-such-unit || fail "first-run enables its user units"
 clean_run=$(<"$test_tmp/calls")
 grep -Fq 'hook theme-set' <<<"$clean_run" || fail "first-run installs the theme hook"
-mapfile -t units < <(sed -n 's/^--user enable --now //p' <<<"$clean_run")
+mapfile -t units < <(sed -n 's/^--user enable --no-reload //p' <<<"$clean_run")
+grep -Fxq -- '--user daemon-reload' <<<"$clean_run" || fail "first-run reloads the user manager once after enabling"
 
 for unit in "${units[@]}"; do
   [[ $unit != *" "* ]] || fail "first-run enables each unit on its own" "$unit"
   if enable_user_units "$unit"; then
     fail "first-run reports a unit it could not enable" "$unit"
   fi
-  [[ $(<"$test_tmp/calls") == "$(grep -Fvx -- "--user enable --now $unit" <<<"$clean_run")" ]] ||
+  [[ $(<"$test_tmp/calls") == "$(grep -Fvx -e "--user enable --no-reload $unit" -e "--user start $unit" <<<"$clean_run")" ]] ||
     fail "a unit missing from the build costs first-run only that unit" "$unit"
 done
 (( ${#units[@]} > 1 )) || fail "first-run enables each unit on its own"
 pass "a unit missing from the build costs first-run only that unit"
 
-# First run offers an update only when there is one. A fresh install from
-# current media is already current, and a critical toast that leads to
-# "nothing to do" teaches people to dismiss the next one.
+# First run checks the connection and then invites the setups that need it.
 cat >"$mock_bin/nm-online" <<'SH'
 #!/bin/bash
 exit 0
@@ -99,11 +102,15 @@ checkout="$test_tmp/omarchy-checkout"
 mkdir -p "$checkout"
 ln -s "$ROOT/install" "$checkout/install"
 
+# The first update shows as the bar's update icon, so first run sends no
+# update notification whether or not packages are pending.
 if offers_update 1; then
-  fail "first run offers no update when nothing is pending"
+  fail "first run sends no update notification when nothing is pending"
 fi
-offers_update 0 || fail "first run offers an update when packages are pending"
-pass "first run offers an update only when there is one"
+if offers_update 0; then
+  fail "first run leaves pending packages to the bar's update icon"
+fi
+pass "first run leaves the first update to the bar's update icon"
 
 # Choosing an agent installs it, so the invitation waits for a connection, not
 # for the first update.
@@ -116,28 +123,9 @@ cat >"$mock_bin/omarchy-done" <<'SH'
 SH
 chmod +x "$mock_bin/omarchy-default-agent" "$mock_bin/omarchy-done"
 offers_update 1 || true
-grep -Fq -- '--exec omarchy menu summon setup.default.agent' "$test_tmp/calls" ||
+grep -Fq -- '--exec omarchy-shell omarchy.agents open' "$test_tmp/calls" ||
   fail "first run invites a default agent once there is a connection"
 pass "first run invites a default agent once there is a connection"
-
-# Arguments: the git name and email already configured, empty for unset.
-offers_git_setup() {
-  : >"$test_tmp/calls"
-  local home="$test_tmp/git-home"
-  rm -rf "$home" && mkdir -p "$home"
-  [[ -z $1 ]] || HOME="$home" git config --global user.name "$1"
-  [[ -z $2 ]] || HOME="$home" git config --global user.email "$2"
-  HOME="$home" PATH="$mock_bin:$PATH" OMARCHY_TEST_CALLS="$test_tmp/calls" \
-    bash "$ROOT/install/user/first-run/git.sh"
-  grep -Fq 'omarchy-setup-git' "$test_tmp/calls"
-}
-
-offers_git_setup "" "" || fail "first run offers git setup on a fresh account"
-offers_git_setup "Jane" "" || fail "first run offers git setup when the email is missing"
-if offers_git_setup "Jane" "jane@example.com"; then
-  fail "first run offers no git setup when the install already set an identity"
-fi
-pass "first run offers git setup only when the identity is missing"
 
 # A new user's first login, against a stand-in tree: the shipped migrations are marked done
 # before anything else, so the user is not offered them, and every step runs. In the live

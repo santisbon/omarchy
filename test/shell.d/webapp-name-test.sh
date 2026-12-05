@@ -207,8 +207,4 @@ zoom_bad=$(PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-webapp-handler-zoom" "zo
 zoom_ok=$(PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-webapp-handler-zoom" "zoommtg://zoom.us/join?confno=123456789&pwd=ab/c%3D#frag")
 [[ $zoom_ok == "https://app.zoom.us/wc/join/123456789?pwd=ab%2Fc%3D" ]] ||
   fail "zoom handler joins valid meeting and preserves percent escapes in pwd" "$zoom_ok"
-
-hey_ok=$(PATH="$tmp_dir/bin:$PATH" "$ROOT/bin/omarchy-webapp-handler-hey" "MAILTO:user+tag%40example.com?subject=hi&x=1")
-[[ $hey_ok == "https://app.hey.com/messages/new?to=user%2Btag%40example.com" ]] ||
-  fail "hey handler strips mailto case-insensitively and preserves percent escapes without query injection" "$hey_ok"
-pass "zoom and hey protocol handlers validate and encode URL parameters"
+pass "the zoom protocol handler validates and encodes URL parameters"

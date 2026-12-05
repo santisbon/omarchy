@@ -425,7 +425,7 @@ while IFS=$'\t' read -r code label; do
 done < <(jq -r 'to_entries[] | [.key, .value.keyboard] | @tsv' "$omarchy_form_language_defaults")
 pass "console languages and language defaults refer to registered languages and offered keyboards"
 
-[[ $(omarchy_form_text ownerSetup.keyboardRetry 'English (US, Dvorak)') == 'Could not set the English (US, Dvorak) keyboard layout. Choose it again.' ]] ||
+[[ $(omarchy_form_text update.migration 'English (US, Dvorak)') == 'Running migration (English (US, Dvorak))' ]] ||
   fail "form text fills a placeholder from its argument"
 [[ $(omarchy_form_text missing.test.key ignored) == "missing.test.key" ]] || fail "an unknown form text key is printed as the fallback"
 pass "form text fills arguments and preserves unknown keys"

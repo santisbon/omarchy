@@ -58,6 +58,9 @@ pass "new installs skip the default browser check"
 if [[ -f $test_tmp/sudo ]]; then
   while read -r line; do
     [[ $line == "install -m 644 -o root -g root -T $ROOT/default/"*" "*/omarchy.json ||
+      $line == "install -m 644 -o root -g root -T $ROOT/default/chromium/policies/chrome-extensions.json "*/omarchy-extensions.json ||
+      $line == "install -m 644 -o root -g root -T $ROOT/default/chromium/policies/omarchy-low-memory.json "*/omarchy-low-memory.json ||
+      $line == "rm -f "*/omarchy-low-memory.json ||
       $line == "install -m 644 -o root -g root -T "*" "*/distribution/policies.json ]] ||
       fail "the migration writes only Omarchy's policy files as root" "$line"
   done <"$test_tmp/sudo"

@@ -399,7 +399,11 @@ def agy_usage(agy_bin):
   # its desktop keyring available and suppress the opener only for this probe.
   try:
     with tempfile.TemporaryDirectory(prefix="omarchy-agy-") as no_browser:
-      (Path(no_browser) / "xdg-open").symlink_to("/usr/bin/true")
+      # A script, not a link to true: Ubuntu's true is uutils' multi-call
+      # binary, which refuses to run under another name.
+      opener = Path(no_browser) / "xdg-open"
+      opener.write_text("#!/bin/sh\nexit 0\n")
+      opener.chmod(0o755)
       env = {**os.environ, "PATH": no_browser + os.pathsep + os.environ.get("PATH", os.defpath)}
       proc = subprocess.run(
         [agy_bin, "-p", "/usage", "--output-format", "json", "--log-file", "/dev/null"],

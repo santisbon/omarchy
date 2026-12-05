@@ -46,7 +46,7 @@ grep -q '^  old-lib$' "$test_tmp/noninteractive.out" || fail "orphan checker lis
 grep -q '^  unused-tool$' "$test_tmp/noninteractive.out" || fail "orphan checker lists every orphan package"
 ! grep -q 'REMOVED\|simulation\|1.0-1' "$test_tmp/noninteractive.out" ||
   fail "orphan checker lists only package names from the Remv lines" "$(cat "$test_tmp/noninteractive.out")"
-grep -q '^2 orphaned package(s) found. Re-run omarchy-update-orphan-pkgs in a terminal' "$test_tmp/noninteractive.out" ||
+grep -q '^2 orphaned packages found. Re-run omarchy-update-orphan-pkgs in a terminal' "$test_tmp/noninteractive.out" ||
   fail "orphan checker does not remove packages non-interactively"
 pass "orphan checker only reports orphans non-interactively"
 

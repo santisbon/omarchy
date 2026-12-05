@@ -88,7 +88,7 @@ for line in open(os.path.join(root, "default/omarchy/omarchy-menu.jsonc"), encod
     if a:
         routes.update(x.lower() for x in re.findall(r'"([^"]+)"', a.group(1)))
 
-# Shell IPC: each IpcHandler's target and the functions declared in the same file; the shell's
+# Shell IPC: each IpcHandler's or ShellIpc's target and the functions declared in the same file; the shell's
 # own handler (target "shell") is in shell.qml. Plugin ids from the built-in manifests.
 targets = {}
 plugin_ids = set()
@@ -141,7 +141,8 @@ for line in sys.stdin:
         elif kind == "panel" and target not in plugin_ids:
             problems.append(f"{where}: no built-in plugin has the id {target}")
         elif kind == "ipc":
-            handler, _, method = target.partition(".")
+            # The method is the last part; a plugin target is dotted itself (omarchy.dock.apps).
+            handler, _, method = target.rpartition(".")
             if method not in targets.get(handler, ()):
                 problems.append(f"{where}: no IpcHandler answers {target}")
         continue

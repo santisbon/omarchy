@@ -163,12 +163,17 @@ if grep -Fq $'	Calculator' <<<"$variable_output"; then
 fi
 pass "preinstalled binding variable skips optional application bindings"
 
+echo global >"$tmpdir/region-global"
+region_output=$(OMARCHY_REGION_FILE="$tmpdir/region-global" run_application_bindings "$fresh_home")
+grep -Fq $'SUPER + SHIFT + Y	YouTube' <<<"$region_output" || fail "the global region binds its web app hotkeys"
+
+# Only the global region ships a hotkeys file; a region without one keeps the
+# hotkeys that aren't web apps and binds none of the global web apps.
 echo cn >"$tmpdir/region-cn"
 region_output=$(OMARCHY_REGION_FILE="$tmpdir/region-cn" run_application_bindings "$fresh_home")
 grep -Fq $'SUPER + SHIFT + Q	Calculator' <<<"$region_output" || fail "a region keeps the hotkeys that aren't web apps"
-grep -Fq $'SUPER + SHIFT + Y	Bilibili' <<<"$region_output" || fail "China binds its own web apps"
-for binding in $'SUPER + SHIFT + A	ChatGPT' $'SUPER + SHIFT + E	Email' $'SUPER + SHIFT + Y	YouTube' $'SUPER + SHIFT + M	Music' $'SUPER + SHIFT + G	Signal'; do
-  if grep -Fq "$binding" <<<"$region_output"; then fail "China binds none of the global web app hotkeys" "$binding"; fi
+for binding in $'SUPER + SHIFT + A	ChatGPT' $'SUPER + SHIFT + Y	YouTube' $'SUPER + SHIFT + M	Music' $'SUPER + SHIFT + G	Signal'; do
+  if grep -Fq "$binding" <<<"$region_output"; then fail "a region without a hotkeys file binds none of the global web app hotkeys" "$binding"; fi
 done
 pass "the region picks its web app hotkeys file"
 

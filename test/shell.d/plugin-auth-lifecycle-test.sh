@@ -62,11 +62,13 @@ function fixture() {
   const host = {}
   const context = vm.createContext({
     console, pluginRegistry: registry, AuthServiceStore: store,
-    _services: {}, serviceHost: host, omarchyPath: root,
+    _services: {}, _pendingServices: {}, pluginReloading: false, serviceHost: host, omarchyPath: root,
+    Util: { isPlainObject: value => value !== null && typeof value === 'object' && !Array.isArray(value) },
     Component: { Ready: 1, Loading: 2, PreferSynchronous: 3 },
     Qt: {
       createComponent: id => ({
         status: 1,
+        destroy() {},
         createObject(parent) {
           const instance = {
             id, parent, manifest: null, shell: null, omarchyPath: '',

@@ -16,7 +16,7 @@ done
 chmod +x "$stub_dir"/*
 export TEST_LOG="$stub_dir/ssh-command-path.log"
 
-line='PATH DEFAULT=${PATH}:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin'
+line='PATH DEFAULT=${PATH}:@{HOME}/.local/state/omarchy/agent-accounts/bin:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin'
 run_step() {
   OMARCHY_PAM_ENV_CONF="$1" PATH="$stub_dir:$PATH" bash -eE -c 'source "$1"' bash "$ROOT/install/config/ssh-command-path.sh"
 }
@@ -36,4 +36,4 @@ printf 'PATH DEFAULT=/opt/admin/bin\n' >"$admin"
 run_step "$admin"
 [[ $(cat "$admin") == 'PATH DEFAULT=/opt/admin/bin' ]] || fail "an existing PATH line is left alone" "$(cat "$admin")"
 
-pass "ssh command path appends mise's shims and ~/.local/bin to PAM's PATH once, and leaves an existing PATH line alone"
+pass "ssh command path appends the agent-account dispatchers, mise's shims and ~/.local/bin to PAM's PATH once, and leaves an existing PATH line alone"

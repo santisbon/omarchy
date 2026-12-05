@@ -12,17 +12,32 @@ const rows = Object.fromEntries(text.split('\n').filter(line => /^  "/.test(line
 }))
 assert(rows['remove.dictation'] && !rows['remove.ai.dictation'], 'Dictation retains its baseline location')
 // The port deleted Install > AI's T3 Code, Hermes Desktop, OpenClaw and Perplexity entries with
-// their installers and removers, and Remove > AI with them (port commit ef4c9211; PORT.md, "Not
-// included"), so no Remove > AI entry is left.
-assert(!Object.keys(rows).some(k => k === 'remove.ai' || k.startsWith('remove.ai.')), 'no Remove > AI entry outlives its deleted removers')
-assertDeepEqual(Object.keys(rows).filter(k => k.startsWith('setup.default.agent.')).map(k => k.split('.').pop()).sort(), ['agy', 'amp', 'claude', 'codex', 'commandcode', 'copilot', 'crush', 'cursor-agent', 'devin', 'dsh', 'freebuff', 'grok', 'hermes', 'kilo', 'kimi', 'kiro-cli', 'mcode', 'muse', 'omp', 'opencode', 'ori', 'pi', 'qwen'], 'baseline agent choices survive, without the OpenClaw agent the port dropped')
-for (const id of ['setup.default.agent.cursor-agent', 'setup.default.editor.cursor']) {
+// their installers and removers (port commit ef4c9211). Remove > AI now holds the agent CLIs,
+// removed through mise by omarchy-remove-ai-cli, and the apps from the distro's repository, so
+// every entry there must run a remover that exists.
+const removeAi = Object.entries(rows).filter(([k]) => k.startsWith('remove.ai.') && rows[k].action)
+assert(removeAi.length > 0 && !rows['remove.ai.t3-code'] && !rows['remove.ai.hermes'] && !rows['remove.ai.openclaw'] && !rows['remove.ai.perplexity']
+  && removeAi.every(([, row]) => {
+    const command = row.action.replace(/^omarchy-launch-floating-terminal-with-presentation '/, '').split(' ')[0]
+    return fs.existsSync(path.join(root, 'bin', command))
+  }), 'no Remove > AI entry outlives its deleted removers', JSON.stringify(removeAi.map(([k]) => k)))
+// The default agent is picked in the agents panel, which offers what omarchy-default-agent
+// accepts; its argument list is the one list of agents.
+const agentArgs = fs.readFileSync(path.join(root, 'bin/omarchy-default-agent'), 'utf8').match(/^# omarchy:args=\[([^\]]+)\]/m)[1].split('|').filter(a => a !== 'local').sort()
+assertDeepEqual(agentArgs, ['agy', 'amp', 'claude', 'codex', 'commandcode', 'copilot', 'crush', 'cursor-agent', 'devin', 'dsh', 'freebuff', 'grok', 'hermes', 'kilo', 'kimi', 'kiro-cli', 'mcode', 'muse', 'omp', 'opencode', 'ori', 'pi', 'qwen'], 'baseline agent choices survive, without the OpenClaw agent the port dropped')
+// The agent rows live under Install > AI > CLI (the default agent is picked in the
+// agents panel); their marks come from the packaged icon font.
+for (const id of ['install.ai.cli.cursor', 'remove.ai.cli.cursor']) {
   assertEqual(rows[id].icon, '\ue90d', `${id} uses the upstream Cursor glyph`)
   assertEqual(rows[id].iconFont, 'omarchy', `${id} uses the packaged icon font`)
 }
+assertEqual(rows['install.ai.cli.muse'].icon, '\ue91f', 'Muse uses its mark in the Omarchy font')
+assertEqual(rows['install.ai.cli.muse'].iconFont, 'omarchy', 'Muse draws its mark in the Omarchy font')
+// Upstream relabeled the Cursor editor Grok Build, with Grok's mark.
+assertEqual(rows['setup.default.editor.cursor'].icon, '\ue904', 'the Cursor editor row uses the Grok Build mark')
+assertEqual(rows['setup.default.editor.cursor'].iconFont, 'omarchy', 'the Cursor editor row uses the packaged icon font')
 assert(!rows['setup.default.editor.cursor'].when, 'Cursor editor stays listed under Setup > Defaults, as v4.5.0 has it')
-assertEqual(rows['setup.default.agent.muse'].icon, '\ue91f', 'Muse uses its mark in the Omarchy font')
-assertEqual(rows['setup.default.agent.muse'].iconFont, 'omarchy', 'Muse draws its mark in the Omarchy font')
+assert(!rows['install.editor.cursor'], 'Install > Editor offers no Cursor (Grok Build) editor')
 assert(!fs.existsSync(path.join(root, 'bin/omarchy-theme-set-openclaw')), 'deferred OpenClaw theming is absent')
 JS
 
@@ -82,12 +97,14 @@ svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><pat
 subprocess.run([sys.executable, str(tool), 'add', 'release-fixture', str(svg), '--font', str(font)], check=True, stdout=subprocess.DEVNULL)
 after = snapshot()
 assert after[0] == before[0] + ['release-fixture']
-assert after[1] == before[1] | {0xE920: len(before[0])}
+# The tool appends at the next private-use codepoint after the font's last mark.
+added = max(cp for cp in before[1] if 0xE000 <= cp <= 0xF8FF) + 1
+assert after[1] == before[1] | {added: len(before[0])}
 assert after[2][:-1] == before[2]
 assert after[3].startswith(before[3])
 print('ok - adding a local SVG preserves every existing name, codepoint, outline and metric')
 listing = subprocess.check_output([sys.executable, str(tool), 'list', '--font', str(font)], text=True)
-assert 'U+E920' in listing and 'release-fixture' in listing and 'cursor' in listing
+assert f'U+{added:04X}' in listing and 'release-fixture' in listing and 'cursor' in listing
 print('ok - the real font tool lists the newly added disposable glyph')
 unchanged = font.read_bytes()
 result = subprocess.run([sys.executable, str(tool), 'add', 'collision', str(svg), '--codepoint', 'E90D', '--font', str(font)], capture_output=True, text=True)

@@ -80,12 +80,12 @@ assertEqual(directMatches[0], 'OBS Studio', 'direct app-name matching still work
 const appLibraryQml = fs.readFileSync(path.join(root, 'shell/services/AppLibrary.qml'), 'utf8')
 assert(
   /function launch\(desktopId, name\) \{[\s\S]*?omarchy-launch-desktop[\s\S]*?\n  \}/.test(appLibraryQml) &&
-    appLibraryQml.includes('Util.execDetached(Util.shellQuote(root.omarchyPath + "/bin/omarchy-launch-desktop")') &&
+    appLibraryQml.includes('Util.execArgv([root.omarchyPath + "/bin/omarchy-launch-desktop", id + ".desktop"])') &&
     fs.readFileSync(path.join(root, 'bin/omarchy-launch-desktop'), 'utf8').includes('cmd=(uwsm-app -- gtk-launch "$id.desktop")'),
   'app library launches desktop entries through gtk-launch in their own scope'
 )
 assert(
-  appLibraryQml.includes('Util.shellQuote(id + ".desktop")'),
+  appLibraryQml.includes('id + ".desktop"])'),
   'app library launches by full file name so ids ending in .desktop (org.telegram.desktop) resolve'
 )
 JS

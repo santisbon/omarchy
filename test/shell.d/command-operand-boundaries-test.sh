@@ -188,61 +188,66 @@ setsid_argv=$(<"$setsid_calls")
   fail "launch-editor separates a graphical editor path from editor options" "$setsid_argv"
 pass "launch-editor separates a graphical editor path from editor options"
 
-# Plain, the default without a saved choice, runs inline for $EDITOR so the
-# caller waits for its window, and falls back to Neovim without a display.
+# nano, the default without a saved choice, runs inline for $EDITOR and in a
+# terminal window otherwise; as a terminal editor it stays nano without a
+# display and with --terminal.
 rm -f "$fake_home/.local/state/omarchy/defaults/editor"
-cat >"$mock_bin/plain" <<'STUB'
+for editor_stub in nano vi; do
+  cat >"$mock_bin/$editor_stub" <<STUB
+#!/bin/bash
+
+: "\${OMARCHY_TEST_EDITOR_CALLS:?}"
+printf '<$editor_stub>\\n' >"\$OMARCHY_TEST_EDITOR_CALLS"
+printf '<%s>\\n' "\$@" >>"\$OMARCHY_TEST_EDITOR_CALLS"
+STUB
+  chmod +x "$mock_bin/$editor_stub"
+done
+cat >"$mock_bin/omarchy-launch-tui" <<'STUB'
 #!/bin/bash
 
 : "${OMARCHY_TEST_EDITOR_CALLS:?}"
-printf '<plain>\n' >"$OMARCHY_TEST_EDITOR_CALLS"
+printf '<omarchy-launch-tui>\n' >"$OMARCHY_TEST_EDITOR_CALLS"
 printf '<%s>\n' "$@" >>"$OMARCHY_TEST_EDITOR_CALLS"
 STUB
-chmod +x "$mock_bin/plain"
+chmod +x "$mock_bin/omarchy-launch-tui"
 
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --inline -cquit
 editor_argv=$(<"$editor_calls")
-[[ $editor_argv == $'<plain>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor runs Plain inline as the default editor" "$editor_argv"
+[[ $editor_argv == $'<nano>\n<-->\n<-cquit>' ]] ||
+  fail "launch-editor runs nano inline as the default editor" "$editor_argv"
 
-HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_SETSID_CALLS="$setsid_calls" \
+HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" -cquit
-setsid_argv=$(<"$setsid_calls")
-[[ $setsid_argv == $'<uwsm-app>\n<-->\n<plain>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor opens Plain as an app when not inline" "$setsid_argv"
-
-cat >"$mock_bin/vi" <<'STUB'
-#!/bin/bash
-
-: "${OMARCHY_TEST_EDITOR_CALLS:?}"
-printf '<vi>\n' >"$OMARCHY_TEST_EDITOR_CALLS"
-printf '<%s>\n' "$@" >>"$OMARCHY_TEST_EDITOR_CALLS"
-STUB
-chmod +x "$mock_bin/vi"
+editor_argv=$(<"$editor_calls")
+[[ $editor_argv == $'<omarchy-launch-tui>\n<nano>\n<-->\n<-cquit>' ]] ||
+  fail "launch-editor opens nano in a terminal window when not inline" "$editor_argv"
 
 env -u WAYLAND_DISPLAY HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --inline -cquit
 editor_argv=$(<"$editor_calls")
-[[ $editor_argv == $'<vi>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor uses vi for Plain without a display" "$editor_argv"
+[[ $editor_argv == $'<nano>\n<-->\n<-cquit>' ]] ||
+  fail "launch-editor keeps nano without a display" "$editor_argv"
 
 # --terminal keeps the edit in the calling terminal: a window editor gives way
 # to vi, while a terminal editor is kept.
+printf 'subl\n' >"$fake_home/.local/state/omarchy/defaults/editor"
+printf '#!/bin/bash\nexit 0\n' >"$mock_bin/subl"
+chmod +x "$mock_bin/subl"
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --terminal -cquit
 editor_argv=$(<"$editor_calls")
 [[ $editor_argv == $'<vi>\n<-->\n<-cquit>' ]] ||
-  fail "launch-editor --terminal uses vi in place of Plain" "$editor_argv"
+  fail "launch-editor --terminal uses vi in place of a window editor" "$editor_argv"
 
-printf 'nvim\n' >"$fake_home/.local/state/omarchy/defaults/editor"
+printf 'nano\n' >"$fake_home/.local/state/omarchy/defaults/editor"
 HOME="$fake_home" PATH="$mock_bin:$ROOT/bin:$PATH" WAYLAND_DISPLAY=wayland-1 OMARCHY_TEST_EDITOR_CALLS="$editor_calls" \
   "$ROOT/bin/omarchy-launch-editor" --terminal -cquit
 editor_argv=$(<"$editor_calls")
-[[ $editor_argv == $'<-->\n<-cquit>' ]] ||
+[[ $editor_argv == $'<nano>\n<-->\n<-cquit>' ]] ||
   fail "launch-editor --terminal keeps a terminal editor inline" "$editor_argv"
-rm -f "$mock_bin/vi" "$fake_home/.local/state/omarchy/defaults/editor"
-pass "launch-editor defaults to Plain, inline for \$EDITOR, and vi without a display or with --terminal"
+rm -f "$mock_bin/vi" "$mock_bin/nano" "$mock_bin/subl" "$mock_bin/omarchy-launch-tui" "$fake_home/.local/state/omarchy/defaults/editor"
+pass "launch-editor defaults to nano, inline for \$EDITOR, and vi in place of a window editor with --terminal"
 
 hook_calls="$test_tmp/hook-calls"
 hook_home="$test_tmp/hook-home"

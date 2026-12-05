@@ -54,12 +54,6 @@
   "system.shutdown": {
     "label": "Shutdown"
   },
-  "system.snapshots": {
-    "label": "Snapshots"
-  },
-  "system.snapshots.restore": {
-    "label": "Restore This Snapshot"
-  },
   "learn.keybindings": {
     "label": "Keybindings"
   },
@@ -71,6 +65,9 @@
   },
   "learn.ubuntu": {
     "label": "Ubuntu"
+  },
+  "learn.neovim": {
+    "label": "Neovim"
   },
   "learn.herdr-keybindings": {
     "label": "Herdr"
@@ -307,6 +304,9 @@
   "appearance.animations-off": {
     "label": "Animations Off"
   },
+  "appearance.unlock": {
+    "label": "Unlock"
+  },
   "trigger.toggle": {
     "label": "Toggle"
   },
@@ -465,9 +465,6 @@
   "trigger.tests.disk-speedtest": {
     "label": "Disk Speed Test"
   },
-  "setup.displays": {
-    "label": "Arrange Monitors"
-  },
   "setup.keyboard": {
     "label": "Keyboard"
   },
@@ -496,16 +493,6 @@
   "setup.region.timezone": {
     "label": "Timezone"
   },
-  "setup.region.edition": {
-    "label": "Edition",
-    "description": "China or global apps, hotkeys and mirrors"
-  },
-  "setup.region.edition.global": {
-    "label": "Global"
-  },
-  "setup.region.edition.cn": {
-    "label": "China"
-  },
   "setup.network": {
     "label": "Network"
   },
@@ -520,9 +507,6 @@
   },
   "setup.network.dns.google": {
     "label": "Google"
-  },
-  "setup.network.dns.alidns": {
-    "label": "AliDNS"
   },
   "setup.network.dns.custom": {
     "label": "Custom"
@@ -552,12 +536,6 @@
   "setup.default.browser.firefox": {
     "label": "Firefox"
   },
-  "setup.default.browser.ladybird": {
-    "label": "Ladybird"
-  },
-  "setup.default.dictation.hex": {
-    "label": "Hex"
-  },
   "setup.default.terminal": {
     "label": "Terminal",
     "title": "Default Terminal"
@@ -583,9 +561,6 @@
   },
   "setup.default.editor.nano": {
     "label": "nano"
-  },
-  "setup.default.editor.plain": {
-    "label": "Plain"
   },
   "setup.default.editor.neovim": {
     "label": "Neovim"
@@ -656,12 +631,6 @@
   "setup.security.passwordless-sudo": {
     "label": "Passwordless Sudo"
   },
-  "setup.security.passwordless-login": {
-    "label": "Passwordless Login"
-  },
-  "setup.security.secure-boot": {
-    "label": "Secure Boot"
-  },
   "setup.git": {
     "label": "Git"
   },
@@ -691,9 +660,6 @@
   },
   "install.cli": {
     "label": "CLI"
-  },
-  "install.ai.desktop": {
-    "label": "Desktop"
   },
   "install.ai.cli": {
     "label": "CLI"
@@ -749,9 +715,6 @@
   "install.browser.firefox": {
     "label": "Firefox"
   },
-  "install.browser.ladybird": {
-    "label": "Ladybird"
-  },
   "install.service.1password": {
     "label": "1Password"
   },
@@ -761,14 +724,14 @@
   "install.service.dropbox": {
     "label": "Dropbox"
   },
-  "install.service.dingtalk": {
-    "label": "DingTalk"
-  },
   "install.service.signal": {
     "label": "Signal"
   },
   "install.service.iphone": {
     "label": "iPhone"
+  },
+  "install.service.spotify": {
+    "label": "Spotify"
   },
   "install.service.sidra": {
     "label": "Sidra (Apple Music)"
@@ -781,9 +744,6 @@
   },
   "install.service.thunderbird": {
     "label": "Thunderbird"
-  },
-  "install.service.wechat": {
-    "label": "WeChat"
   },
   "install.service.nordvpn": {
     "label": "NordVPN"
@@ -815,9 +775,6 @@
   "install.editor.vscodium": {
     "label": "VSCodium"
   },
-  "install.editor.cursor": {
-    "label": "Grok Build"
-  },
   "install.editor.sublime": {
     "label": "Sublime Text"
   },
@@ -845,47 +802,19 @@
   "install.ai.dictation": {
     "label": "Dictation"
   },
-  "install.ai.desktop.amp": {
-    "label": "Amp Desktop"
-  },
-  "install.ai.desktop.antigravity": {
-    "label": "Antigravity Desktop"
-  },
-  "install.ai.desktop.chatgpt": {
-    "label": "ChatGPT Desktop"
-  },
-  "install.ai.desktop.claude": {
-    "label": "Claude Desktop"
-  },
-  "install.ai.desktop.grok-bot": {
-    "label": "Grok Bot"
-  },
-  "install.ai.desktop.herdr": {
-    "label": "Herdr Desktop"
-  },
-  "install.ai.desktop.hermes": {
-    "label": "Hermes Desktop"
-  },
-  "install.ai.desktop.lm-studio": {
-    "label": "LM Studio"
-  },
-  "install.ai.cli.ollama": {
+  "install.ai.ollama": {
     "label": "Ollama"
   },
-  "install.cli.basecamp": {
-    "label": "Basecamp"
+  "install.ai.fantasi": {
+    "label": "Fantasi",
+    "description": "Pictures, video and music from local models"
+  },
+  "install.ai.flowtunes": {
+    "label": "Flowtunes",
+    "description": "Endless music from local models"
   },
   "install.cli.cloudflare": {
     "label": "Cloudflare"
-  },
-  "install.cli.github": {
-    "label": "GitHub"
-  },
-  "install.cli.hey": {
-    "label": "HEY"
-  },
-  "install.cli.hunk": {
-    "label": "Hunk"
   },
   "install.ai.cli.claude": {
     "label": "Claude Code"
@@ -943,18 +872,6 @@
   },
   "install.ai.cli.qwen": {
     "label": "Qwen Code"
-  },
-  "install.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "install.ai.desktop.opencode": {
-    "label": "OpenCode Desktop"
-  },
-  "install.ai.desktop.perplexity": {
-    "label": "Perplexity"
-  },
-  "install.ai.desktop.t3-code": {
-    "label": "T3 Code"
   },
   "install.gaming.steam": {
     "label": "Steam"
@@ -1068,17 +985,23 @@
   "remove.flatpak": {
     "label": "Flatpak"
   },
-  "remove.cli": {
-    "label": "CLI",
+  "remove.ai": {
+    "label": "AI",
     "title": "Remove"
   },
-  "remove.ai.desktop": {
-    "label": "Desktop",
+  "remove.cli": {
+    "label": "CLI",
     "title": "Remove"
   },
   "remove.ai.cli": {
     "label": "CLI",
     "title": "Remove"
+  },
+  "remove.ai.fantasi": {
+    "label": "Fantasi"
+  },
+  "remove.ai.flowtunes": {
+    "label": "Flowtunes"
   },
   "remove.dictation": {
     "label": "Dictation"
@@ -1135,9 +1058,6 @@
   "remove.security.sshd": {
     "label": "SSHD"
   },
-  "remove.ai.desktop.hermes": {
-    "label": "Hermes Desktop"
-  },
   "remove.browser.chromium": {
     "label": "Chromium"
   },
@@ -1158,9 +1078,6 @@
   },
   "remove.service.airpods": {
     "label": "AirPods"
-  },
-  "remove.browser.ladybird": {
-    "label": "Ladybird"
   },
   "remove.service.1password": {
     "label": "1Password"
@@ -1210,44 +1127,8 @@
   "remove.service.ssh-agent": {
     "label": "SSH Agent"
   },
-  "remove.ai.desktop.amp": {
-    "label": "Amp Desktop"
-  },
-  "remove.ai.desktop.antigravity": {
-    "label": "Antigravity Desktop"
-  },
-  "remove.ai.desktop.chatgpt": {
-    "label": "ChatGPT Desktop"
-  },
-  "remove.ai.desktop.claude": {
-    "label": "Claude Desktop"
-  },
-  "remove.dictation.hex": {
-    "label": "Hex"
-  },
-  "remove.ai.desktop.grok-bot": {
-    "label": "Grok Bot"
-  },
-  "remove.ai.desktop.lm-studio": {
-    "label": "LM Studio"
-  },
-  "remove.ai.cli.ollama": {
-    "label": "Ollama"
-  },
-  "remove.cli.basecamp": {
-    "label": "Basecamp"
-  },
   "remove.cli.cloudflare": {
     "label": "Cloudflare"
-  },
-  "remove.cli.github": {
-    "label": "GitHub"
-  },
-  "remove.cli.hey": {
-    "label": "HEY"
-  },
-  "remove.cli.hunk": {
-    "label": "Hunk"
   },
   "remove.ai.cli.claude": {
     "label": "Claude Code"
@@ -1305,18 +1186,6 @@
   },
   "remove.ai.cli.qwen": {
     "label": "Qwen Code"
-  },
-  "remove.ai.desktop.openclaw": {
-    "label": "OpenClaw"
-  },
-  "remove.ai.desktop.opencode": {
-    "label": "OpenCode Desktop"
-  },
-  "remove.ai.desktop.perplexity": {
-    "label": "Perplexity"
-  },
-  "remove.ai.desktop.t3-code": {
-    "label": "T3 Code"
   },
   "remove.gaming.steam": {
     "label": "Steam"
