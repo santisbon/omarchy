@@ -6,7 +6,7 @@ if [[ ${sku,,} != "franqe0006" ]]; then
 fi
 
 if [[ ! -r $OMARCHY_PATH/default/audio/tunings/flower-sakura/tuning.conf ]]; then
-  echo "Waiting for omarchy-settings to ship the flower-sakura speaker tuning"
+  echo "Waiting for the omarchy-config package that ships the flower-sakura speaker tuning"
   exit 75
 fi
 

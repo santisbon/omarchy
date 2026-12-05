@@ -10,10 +10,10 @@ cpu_model=$(grep -m1 "^model\s*:" /proc/cpuinfo 2>/dev/null | cut -d: -f2 | tr -
 config=/etc/intel_lpmd/omarchy-mtl.xml
 dropin=/etc/systemd/system/intel_lpmd.service.d/10-omarchy-mtl.conf
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until the
+# A dev checkout can run ahead of omarchy-config: stay pending until the
 # shipped config file lands so the service override points at an existing file.
 if [[ ! -r $config ]]; then
-  echo "Waiting for omarchy-settings to ship $config"
+  echo "Waiting for the omarchy-config package that ships $config"
   exit 75
 fi
 

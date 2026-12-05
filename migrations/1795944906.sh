@@ -1,9 +1,10 @@
 echo "Cap NVMe APST wake latency"
 
-nvme_rule=/etc/udev/rules.d/60-omarchy-nvme-tuning.rules
+# omarchy-config installs the udev rules it ships under /usr/lib/udev/rules.d.
+nvme_rule=/usr/lib/udev/rules.d/60-omarchy-nvme-tuning.rules
 
 if [[ ! -r $nvme_rule ]]; then
-  echo "Waiting for omarchy-settings to ship $nvme_rule"
+  echo "Waiting for the omarchy-config package that ships $nvme_rule"
   exit 75
 fi
 

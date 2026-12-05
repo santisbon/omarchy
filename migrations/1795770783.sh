@@ -1,12 +1,13 @@
 echo "Keep balanced power profile on balance_performance when on battery"
 
-dropin=/etc/tmpfiles.d/omarchy-power-profiles.conf
+dropin=/usr/lib/tmpfiles.d/omarchy-power-profiles.conf
 state_file=/var/lib/power-profiles-daemon/state.ini
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until the
+# A dev checkout can run ahead of omarchy-config, which installs the drop-in
+# under /usr/lib/tmpfiles.d: stay pending until the
 # drop-in lands so fresh state resets keep battery_aware=false too.
 if [[ ! -r $dropin ]]; then
-  echo "Waiting for omarchy-settings to ship $dropin"
+  echo "Waiting for the omarchy-config package that ships $dropin"
   exit 75
 fi
 

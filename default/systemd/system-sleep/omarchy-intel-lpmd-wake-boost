@@ -8,6 +8,12 @@
 
 ctl="${OMARCHY_LPMD_CONTROL:-/usr/bin/intel_lpmd_control}"
 [[ -x $ctl ]] || exit 0
+
+# The package installs this hook on every machine; it acts only on the models
+# whose intel_lpmd config confines work to LP-E cores (Mode=0): Lunar Lake,
+# Arrow Lake-H, Panther Lake and Wildcat Lake.
+cpu_model=$(grep -m1 "^model\s*:" "${OMARCHY_CPUINFO:-/proc/cpuinfo}" 2>/dev/null | cut -d: -f2 | tr -d ' ')
+[[ $cpu_model =~ ^(189|197|204|213)$ ]] || exit 0
 systemctl is-active --quiet intel_lpmd.service 2>/dev/null || exit 0
 
 hook=$(readlink -f "$0")

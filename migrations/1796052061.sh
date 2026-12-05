@@ -5,7 +5,9 @@ if omarchy-hw-aarch64-n1x || ! omarchy-hw-nvidia-gsp || ! omarchy-battery-presen
   exit 0
 fi
 
-if [[ ! -f /usr/lib/systemd/system/nvidia-powerd.service ]]; then
+# Ubuntu's nvidia-kernel-common package ships the unit in /lib/systemd/system and
+# enables it when it is installed, so this usually finds it enabled already.
+if [[ ! -f /usr/lib/systemd/system/nvidia-powerd.service && ! -f /lib/systemd/system/nvidia-powerd.service ]]; then
   exit 0
 fi
 

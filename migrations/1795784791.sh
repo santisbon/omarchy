@@ -1,13 +1,14 @@
 echo "Set transparent huge pages to madvise and cap systemd journal size"
 
-thp_dropin=/etc/tmpfiles.d/omarchy-thp.conf
+thp_dropin=/usr/lib/tmpfiles.d/omarchy-thp.conf
 journal_dropin=/etc/systemd/journald.conf.d/10-omarchy.conf
 journal_stamp=/var/lib/omarchy/migrations/1795784791-journald
 
-# A dev checkout can run ahead of omarchy-settings: stay pending until both
+# A dev checkout can run ahead of omarchy-config, which installs the THP
+# drop-in under /usr/lib/tmpfiles.d: stay pending until both
 # drop-ins land so the settings persist across reboots too.
 if [[ ! -r $thp_dropin || ! -r $journal_dropin ]]; then
-  echo "Waiting for omarchy-settings to ship THP and journald drop-ins"
+  echo "Waiting for the omarchy-config package that ships the THP and journald drop-ins"
   exit 75
 fi
 

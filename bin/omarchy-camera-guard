@@ -21,8 +21,12 @@ COOLDOWN=4
 log() { echo "camera-guard: $*"; }
 
 if [[ ${1-} == "--needed" ]]; then
-  v=$(pacman -Q libcamera 2>/dev/null) && (( $(vercmp "${v#* }" 0.8.0) >= 0 )) &&
-    { log "libcamera ${v#* } fixes both faults; standing down"; exit 1; }
+  # Ubuntu names the library package after its soname (libcamera0.7); take the
+  # newest one installed.
+  v=$(dpkg-query -W -f='${Status} ${Version}\n' 'libcamera0.*' 2>/dev/null |
+    awk '$3 == "installed" { print $4 }' | sort -V | tail -n1)
+  [[ -n $v ]] && dpkg --compare-versions "$v" ge 0.8.0 &&
+    { log "libcamera $v fixes both faults; standing down"; exit 1; }
   exit 0
 fi
 
