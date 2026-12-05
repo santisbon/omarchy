@@ -19,6 +19,7 @@ declare -A expected=(
   [omarchy-locale-generate]="%sudo ALL=(root) NOPASSWD: $(jq -rs 'add | keys | map("/usr/bin/omarchy-locale-generate " + .) | join(", ")' "$registry" "$ROOT/default/i18n/regions.json")"
   [omarchy-sudo-timeout]='Defaults timestamp_timeout=10'
   [omarchy-theme-browser]='%sudo ALL=(root) NOPASSWD: /usr/bin/omarchy-theme-set-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
+  [omarchy-theme-shutdown-icon]='%sudo ALL=(root) NOPASSWD: /usr/bin/omarchy-theme-set-splash-icon [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] /var/lib/omarchy/login/shutdown.png'
   [omarchy-timezone]='%sudo ALL=(root) NOPASSWD: /usr/bin/timedatectl ^set-timezone [A-Za-z0-9_+][A-Za-z0-9_+.-]*(/[A-Za-z0-9_+][A-Za-z0-9_+.-]*)*$'
 )
 
@@ -90,6 +91,12 @@ while IFS='|' read -r name verdict command args; do
     [[ $verdict == "refuse" ]] || fail "etc/sudoers.d/$name permits '$command $args'"
   fi
 done <<'ROWS'
+omarchy-theme-shutdown-icon|permit|/usr/bin/omarchy-theme-set-splash-icon|7aa2f7 /var/lib/omarchy/login/shutdown.png
+omarchy-theme-shutdown-icon|refuse|/usr/bin/omarchy-theme-set-splash-icon|7aa2f7 /etc/shadow
+omarchy-theme-shutdown-icon|refuse|/usr/bin/omarchy-theme-set-splash-icon|7aa2f7
+omarchy-theme-shutdown-icon|refuse|/usr/bin/omarchy-theme-set-splash-icon|7AA2F7 /var/lib/omarchy/login/shutdown.png
+omarchy-theme-shutdown-icon|refuse|/usr/bin/omarchy-theme-set-splash-icon|7aa2f7 /var/lib/omarchy/login/shutdown.png /etc/shadow
+omarchy-theme-shutdown-icon|refuse|/usr/bin/omarchy-theme-set-splash-icon|7aa2f7 /var/lib/omarchy/login/../../../etc/shadow
 omarchy-timezone|permit|/usr/bin/timedatectl|set-timezone UTC
 omarchy-timezone|permit|/usr/bin/timedatectl|set-timezone America/Argentina/Buenos_Aires
 omarchy-timezone|permit|/usr/bin/timedatectl|set-timezone Etc/GMT+5

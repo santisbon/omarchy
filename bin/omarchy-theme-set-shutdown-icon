@@ -1,0 +1,41 @@
+#!/bin/bash
+
+# omarchy:summary=Draw the shutdown screen's icon in the current theme's accent color
+# omarchy:hidden=true
+
+# Plymouth's shutdown and reboot screen (default/plymouth/omarchy.script) and
+# the shell's shutdown cover (shell/services/ShutdownCover.qml) show
+# /var/lib/omarchy/login/shutdown.png, falling back to the packaged
+# default/plymouth/shutdown.png. The file is the machine's and root's to write:
+# etc/sudoers.d/omarchy-theme-shutdown-icon grants that one write to the sudo
+# group without a password, as theme switching has no terminal to ask in.
+# Anyone else keeps the packaged icon; their theme stays their own.
+ICON=${OMARCHY_SHUTDOWN_ICON_PATH:-/var/lib/omarchy/login/shutdown.png}
+RENDER=/usr/bin/omarchy-theme-set-splash-icon
+
+if ((EUID != 0)) && [[ " $(id -Gn) " != *" sudo "* ]]; then
+  exit 0
+fi
+
+# The theme's splash_accent, else its accent, else the default green; six
+# lowercase hex digits without the "#", the form the sudoers rule takes.
+accent=a8cd76
+while IFS=$'\t' read -r key value; do
+  [[ $key == splash_accent || $key == accent ]] || continue
+  value=${value#\#} value=${value,,}
+  [[ $value =~ ^[0-9a-f]{6}$ ]] || continue
+  [[ $key == splash_accent ]] && { accent=$value; break; }
+  accent=$value
+done < <(omarchy-theme-color --all 2>/dev/null)
+
+# Skip the privileged write when the published icon is already this one.
+staged=$(mktemp -d) || exit 1
+trap 'rm -rf -- "$staged"' EXIT
+"$RENDER" "$accent" "$staged/shutdown.png" || exit 1
+cmp -s "$staged/shutdown.png" "$ICON" && exit 0
+
+if ((EUID == 0)); then
+  "$RENDER" "$accent" "$ICON"
+else
+  sudo -n "$RENDER" "$accent" "$ICON"
+fi

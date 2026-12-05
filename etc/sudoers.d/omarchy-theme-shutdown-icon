@@ -1,0 +1,8 @@
+# Theme switching is a menu action with no terminal to carry a password prompt,
+# and it redraws the shutdown screen's icon in the theme's accent color
+# (omarchy-theme-set-shutdown-icon), so this one write must not stop for a
+# password. The color is spelled out as six hex digits rather than a wildcard
+# and the output is the one path Plymouth and the shell's shutdown cover read:
+# sudoers matches a command's arguments exactly, so the grant cannot be
+# stretched into another file. The renderer revalidates the color.
+%sudo ALL=(root) NOPASSWD: /usr/bin/omarchy-theme-set-splash-icon [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f] /var/lib/omarchy/login/shutdown.png

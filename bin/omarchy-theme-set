@@ -561,10 +561,11 @@ visible_theme_commands=(
 )
 
 # Configs other apps read on their next refresh or launch: GTK, the browser
-# policy, the boot splash and login screen, editors, agents and the keyboard
+# policy, the shutdown screen's icon, editors, agents and the keyboard
 # backlight. Nothing on screen waits for these.
 other_theme_commands=(
   omarchy-theme-set-gnome
+  omarchy-theme-set-shutdown-icon
   omarchy-theme-set-qt
   omarchy-theme-set-pi
   omarchy-theme-set-claude

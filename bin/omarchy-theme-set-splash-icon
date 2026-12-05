@@ -1,34 +1,49 @@
 #!/usr/bin/python3 -I
 
-# omarchy:summary=Render the themed Omarchy shutdown icon PNG
+# omarchy:summary=Render the themed shutdown icon PNG
 # omarchy:args=<accent> <output>
 # omarchy:hidden=true
 
 import colorsys
+import os
 import re
 import struct
 import sys
 import zlib
 
+# The distro's mark, a square spiral after the frets of the Zapotec mosaics at
+# Mitla, drawn as 24 by 24 pixel art by the distro's build repository
+# (scripts/branding.py), which also draws the packaged shutdown.png from it.
 MASK = (
-    "###############",
-    "#......#......#",
-    "#.######...##.#",
-    "#.#.........#.#",
-    "#.#.........#.#",
-    "#.#.........#.#",
-    "#.#.........#.#",
-    "###.........#.#",
-    "#.#.........#.#",
-    "#.#.........#.#",
-    "#.#.........#.#",
-    "#.#.........#.#",
-    "#.###########.#",
-    "#......#......#",
-    "########.######",
+    ".######################.",
+    "########################",
+    "########################",
+    "###..................###",
+    "###..................###",
+    "###..................###",
+    "###....##########....###",
+    "###...############...###",
+    "###...############...###",
+    "###...###......###...###",
+    "###...###......###...###",
+    "###...###......###...###",
+    "###...###...######...###",
+    "###...###...######...###",
+    "###...###...#####....###",
+    "###...###............###",
+    "###...###............###",
+    "###...###............###",
+    "###...##################",
+    "###...##################",
+    "###....################.",
+    "###.....................",
+    "###.....................",
+    "###.....................",
 )
-BAND_FOR_ROW = (0, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 4)
-BLOCK_SIZE = 12
+# Five shade bands from the top row down, lightest first.
+BAND_FOR_ROW = tuple(row * 5 // len(MASK) for row in range(len(MASK)))
+# 24 rows of 7 pixels: a 168-pixel icon, the size of the packaged one.
+BLOCK_SIZE = 7
 
 
 def shade_bands(accent_hex: str) -> list[bytes]:
@@ -101,8 +116,16 @@ def main() -> int:
     )
     return 1
 
-  with open(output_path, "wb") as fh:
+  # Root writes the shutdown screen's copy (omarchy-theme-set-shutdown-icon):
+  # written beside it and renamed over it, so Plymouth and the shell's shutdown
+  # cover never read half a file, and world-readable, as both read it.
+  directory = os.path.dirname(output_path) or "."
+  os.makedirs(directory, mode=0o755, exist_ok=True)
+  staged = os.path.join(directory, "." + os.path.basename(output_path) + ".new")
+  with open(staged, "wb") as fh:
     fh.write(render_png(accent_hex))
+  os.chmod(staged, 0o644)
+  os.replace(staged, output_path)
   return 0
 
 
