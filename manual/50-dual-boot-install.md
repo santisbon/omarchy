@@ -42,7 +42,7 @@ Run `omarchy-boot-backend` to see which boot menu you have:
 - **`systemd-boot`:** Windows shows up in the menu by itself. If the menu doesn't appear, hold `Space` while the computer starts. If Windows isn't listed, pick Windows Boot Manager from your computer's own boot menu instead.
 - **`limine`:** Run `limine-scan` to add Windows to the menu. Press any key as soon as Limine starts to open the menu.
 
-> **Oaxaca: works differently.** Oaxaca boots with GRUB, not systemd-boot or Limine, and has no `limine-scan`. The installer turns on os-prober, which adds other systems whose files GRUB can read to GRUB's menu, and the installer's `keep-previous-loader` step keeps a previous Linux system with its own `/boot` reachable from that menu.
+> **Oaxaca: works differently.** Oaxaca boots with GRUB, not systemd-boot or Limine, and has no `omarchy-boot-backend` or `limine-scan`. The installer turns on os-prober, which adds other systems whose files GRUB can read to GRUB's menu, and the installer's `keep-previous-loader` step keeps a previous Linux system with its own `/boot` reachable from that menu.
 
 ## BitLocker
 

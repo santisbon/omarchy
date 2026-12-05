@@ -10,7 +10,7 @@ Each entry uses only terms defined above it.
 
 ### Omarchy and the port
 
-Omarchy is the Arch Linux desktop the Oaxaca distro follows, at its release tag `v4.0.6`. The sections before [Left out of the merge of Omarchy v4.0.6](#left-out-of-the-merge-of-omarchy-v406) are the audit of the port against `v4.0.4` and what was restored since; that last section covers what `v4.0.5` and `v4.0.6` added. The port is this branch, `oaxaca`, which rewrites Omarchy for Ubuntu (`PORT.md`). The distro's build repository, `santisbon/oaxaca`, packages it (`packages/desktop`) and holds the distro's design documents under `docs/`.
+Omarchy is the Arch Linux desktop the Oaxaca distro follows, at its release tag `v4.6.0`. Branch `oaxaca` of `santisbon/omarchy` rewrites Omarchy for Ubuntu (`PORT.md`). The sections before [Left out of the merge of Omarchy v4.0.6](#left-out-of-the-merge-of-omarchy-v406) are the audit of branch `oaxaca` against `v4.0.4` and what was restored since; each section named for a merge covers what that Omarchy tag added and branch `oaxaca` leaves out. The distro's build repository, `santisbon/oaxaca`, packages it (`packages/desktop`) and holds the distro's design documents under `docs/`.
 
 ### stonking
 
@@ -341,3 +341,48 @@ Changed on the way in, rather than left out:
 - **Keyboard layouts:** Setup > Typing > Keyboard Layouts is Omarchy's picker, in place of the port's. It saves layouts and variants to `~/.config/omarchy/keyboard-layouts`, and `default/hypr/keyboard.lua` and `default/input-methods/configure.py` read the system's layout from `/etc/default/keyboard`. The model and options stay the system's, so a switching key saved by the port's picker no longer applies; a migration moves the layouts.
 - **Dictation:** `omarchy-install-dictation-superwhisper` asks first, because its package downloads Superwhisper from the vendor, and has no background mode, because Superwhisper is not preinstalled. A migration removes Voxtype from systems that have it and leaves the user's settings and models.
 - **Captive portal:** the network panel opens `http://connectivity-check.ubuntu.com/`, the address that Ubuntu's `network-manager-config-connectivity-ubuntu`, preinstalled, turns NetworkManager's check on against.
+
+## Left out of the merge of Omarchy v4.6.0
+
+Branch `oaxaca` of `santisbon/omarchy` merged Omarchy's `v4.6.0` tag (commit `1b37ae97`) on 2026-12-05. Omarchy cut `v4.5.0` on a release branch, so `v4.6.0` does not descend from it; the merge base is `958254e92`. These parts of `v4.6.0` are not on branch `oaxaca`, each for the reason given:
+
+| What | Why it is left out |
+|---|---|
+| The greetd login screen, the boot splash drawn by sway and Quickshell in the initramfs, and the disk-password prompt it draws | The distro's maintainer keeps SDDM and Plymouth. The splash is an mkinitcpio hook, and its multi-GPU drawing needs Omarchy's patched wlroots. |
+| Setup > Security > Passwordless Login | It is built on greetd's autologin and the initramfs splash. |
+| systemd-boot, `omarchy-boot-secure` (Secure Boot with Omarchy's own keys) and booting into a snapshot | The distro boots Ubuntu's shim, GRUB and signed kernel, which already work under Secure Boot with the factory keys. |
+| Omarchy's kernel and its prebuilt modules (NVIDIA, IPU7, v4l2loopback, OpenRazer, xpadneo) | The distro runs Ubuntu's signed kernel. v4l2loopback comes from Ubuntu's signed `linux-modules-v4l2loopback-generic`, and OpenRazer and FaceTime HD install as DKMS only while Secure Boot is off (docs/1, section 5). |
+| Apple Silicon, Snapdragon, NVIDIA N1X, DGX Spark, RTX Spark and Raspberry Pi support | The distro builds for amd64. |
+| The MacBookPro16,1 GPU order fix | It needs patch 2009 of Omarchy's `linux-t2` kernel; T2 Macs are left out (see the commands section above). |
+| The China edition: Setup > Region > Edition, its key bindings, launchers, mirrors and font | The distro's maintainer left it out. |
+| Omaview, in place of imv and mpv | The distro's maintainer keeps imv and mpv. |
+| Plain as the default editor | The distro's maintainer keeps nano as the default; Setup > Defaults > Editor opens text files in the chosen editor. |
+| Ladybird, Hex dictation and WeChat | The distro's maintainer left them out. |
+| Herdr Desktop and Antigravity Desktop under Install > AI | The distro's maintainer left them out; agent command-line tools install through mise. |
+| The Basecamp, HEY, Hunk and GitHub command-line tools under Install > CLI, and `omarchy-pkg-add-curated` | They install from Omarchy's package repository through pacman. Install > CLI holds Cloudflare's `cf`, through mise; GitHub CLI stays under Install > Development. |
+| The full-screen fingerprint enrollment panel | Its backend installs `libfprint-git` with pacman and edits PAM files with sed. Setup > Security > Fingerprint stays the terminal flow. A candidate to add, on Ubuntu's fprintd and `pam-auth-update`. |
+| The native Wayland screensaver, `omarchy-screensaver` | The distro's maintainer keeps the terminal screensaver. |
+| Swap tuning for zram in `99-omarchy-sysctl.conf` and `install/hardware/low-memory.sh` | The distro swaps to disk, not zram; `99-omarchy-desktop.conf` ships. |
+| Bluetooth device privacy | Deferred with the Xbox controller driver (xpadneo), which it serves. |
+| Replacements of `ufw.service` and `systemd-user-sessions.service`, the `ldconfig.service` drop-in and the 2-second stop timeout for user services | The distro keeps Ubuntu's units and timeouts. |
+| Omarchy's CI: the QEMU image, its workflows and the oligarchy tests | They build and test an Arch image. |
+| The one-time offer to switch from Chromium to Google Chrome | Chromium stays the default browser (docs/6, choice 3). |
+| The owner setup's agreement screen, automatic computer name, region step and translated forms | The distro's maintainer left them out; the owner setup is drawn in kmscon. |
+| The ChatGPT and Netflix web-app launchers | Web-app launchers were removed (see the commands section above). |
+| The Claude browser extension installed on Claude sign-in, with its sudoers rule | The distro's maintainer left it out. |
+| `Defaults lecture=never` for sudo | Ubuntu's default stays. |
+| The board-data fallback for Qualcomm ath11k and ath12k Wi-Fi | The distro's maintainer left it out. |
+| `qtengine-qt5`, the Qt 5 half of qtengine | The distro's maintainer left it out for now. A candidate to add. |
+| Holding Right Alt to dictate | As at the merge of `v4.5.0`: the binding takes Right Alt from AltGr layouts. |
+| Spotify as a web-app launcher | Install > Service > Spotify keeps installing Spotify from its vendor's apt repository. |
+| The migration that sets `noatime` and `compress=zstd:1` on Btrfs | It rewrites only a literal `relatime` and `compress=zstd` or `compress=zstd:3`; the distro's installer writes `defaults,compress=zstd:1` (`packages/installer/calamares/modules/mount.conf` in `santisbon/oaxaca`), so it would change nothing. |
+| The migrations for all of the above | `migrations/README.md` |
+
+Changed on the way in, rather than left out:
+
+- **Files (Folio):** the `folio` package conflicts with Ubuntu's `nautilus` and replaces it, because both ship `org.freedesktop.FileManager1.service`. The Yaru icon theme goes too; GTK applications use Adwaita's icons.
+- **Kernel parameters:** the GPU memory cap and the HP ZBook Ultra G3a fixes are module options in `/etc/modprobe.d` (docs/6, choice 55); the ZBook's `iommu.passthrough=1`, a kernel parameter, is a GRUB drop-in.
+- **Local models:** podman, crun and NVIDIA's container toolkit come from Ubuntu; the engine is the distro's `oaxaca-local-ai` package.
+- **Agent command-line tools:** Install > AI installs them through mise, not as packages.
+- **The dictation migration** moves Superwhisper's own shortcut to Ctrl + Alt + Space.
+- **Desktop memory protection:** the `MemoryLow` drop-ins are on; the `oomd.conf.d` part is not, as Ubuntu's systemd-oomd settings stay.
