@@ -7,12 +7,19 @@ set -e
 
 echo "Installing gaming performance tools..."
 
+# MangoHud and Gamescope are in Ubuntu's universe and multiverse, GameMode in
+# main. 32-bit games reach GameMode through its i386 libraries, once Steam has
+# turned on the i386 architecture; Ubuntu builds no 32-bit MangoHud.
 packages=(mangohud gamescope gamemode)
-if omarchy-hw-x86; then
-  packages+=(lib32-mangohud lib32-gamemode)
+if dpkg --print-foreign-architectures | grep -qx i386; then
+  packages+=(libgamemode0:i386 libgamemodeauto0:i386)
 fi
 
 omarchy-pkg-add "${packages[@]}"
+
+# Ubuntu's gamemode raises the nice limit for the gamemode group
+# (/etc/security/limits.d/10-gamemode.conf) but creates no such group.
+getent group gamemode >/dev/null || sudo groupadd --system gamemode
 
 added_gamemode_group=0
 if ! id -nG "$USER" | grep -qw gamemode; then

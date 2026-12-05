@@ -46,7 +46,27 @@ cat >"$mock_bin/omarchy-launch-floating-terminal-with-presentation" <<'SH'
 printf '%s\n' "$1" >"$OMARCHY_TEST_PRESENTATION"
 SH
 
-# The curated installer is omarchy-pkg-add here: what it installs is what is checked.
+# omarchy-install-gaming-epic downloads Epic's .deb with curl and installs it
+# with sudo apt-get: the download is an empty file, and both are logged.
+cat >"$mock_bin/curl" <<'SH'
+#!/bin/bash
+while (( $# )); do
+  [[ $1 == -o ]] && : >"$2"
+  shift
+done
+printf 'curl\n' >>"$OMARCHY_TEST_LOG"
+SH
+
+cat >"$mock_bin/sudo" <<'SH'
+#!/bin/bash
+printf 'sudo:%s\n' "${*##*/}" >>"$OMARCHY_TEST_LOG"
+SH
+
+cat >"$mock_bin/omarchy-pkg-present" <<'SH'
+#!/bin/bash
+exit 0
+SH
+
 chmod +x "$mock_bin"/*
 
 export HOME="$test_home"
@@ -196,6 +216,16 @@ grep -Fxq 'pkg:alpha; echo PWNED' "$OMARCHY_TEST_LOG" ||
 wait_for_launch 'launch:omarchy-launch-desktop Disk Usage' ||
   fail "install-and-launch launches after installing a hostile package list" "$(<"$OMARCHY_TEST_LOG")"
 pass "install-and-launch does not run extra commands from a package list"
+
+: >"$OMARCHY_TEST_LOG"
+bash "$ROOT/bin/omarchy-install-gaming-epic"
+wait_for_launch "launch:uwsm-app -- gtk-launch epic-games-launcher" ||
+  fail "omarchy-install-gaming-epic launches the launcher" "$(<"$OMARCHY_TEST_LOG")"
+grep -Fxq 'sudo:apt-get install -y EpicGamesLauncher-x86_64.deb' "$OMARCHY_TEST_LOG" ||
+  fail "omarchy-install-gaming-epic installs Epic's .deb through apt" "$(<"$OMARCHY_TEST_LOG")"
+grep -Fxq 'pkg:steam-devices' "$OMARCHY_TEST_LOG" ||
+  fail "omarchy-install-gaming-epic installs steam-devices" "$(<"$OMARCHY_TEST_LOG")"
+pass "omarchy-install-gaming-epic installs Epic's .deb and steam-devices"
 
 # omarchy-install-gaming-epic seeds minimizeToTray=false without overwriting
 # an existing user choice, and merges through a symlinked settings file.

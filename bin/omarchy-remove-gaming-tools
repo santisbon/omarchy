@@ -6,7 +6,10 @@
 set -e
 
 echo "Removing gaming performance tools..."
-omarchy-pkg-drop mangohud gamescope gamemode lib32-mangohud lib32-gamemode
+omarchy-pkg-drop mangohud gamescope gamemode
+if omarchy-pkg-present libgamemode0:i386; then
+  omarchy-pkg-drop libgamemode0:i386 libgamemodeauto0:i386
+fi
 
 echo ""
 echo "Gaming performance tools have been removed."

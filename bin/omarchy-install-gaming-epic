@@ -1,13 +1,30 @@
 #!/bin/bash
 
-# omarchy:summary=Install the Epic Games Launcher with graphics drivers.
+# omarchy:summary=Install the Epic Games Launcher
 # omarchy:requires-sudo=true
 
 set -e
 
 echo "Installing Epic Games Launcher..."
-omarchy-pkg-add epic-games-launcher-bin steam-devices
-omarchy-install-gaming-gpu-lib32
+
+# Epic publishes the launcher as a .deb at a fixed address that redirects to the
+# current build, and names "sudo apt install ./EpicGamesLauncher-x86_64.deb" as
+# the way to install it on Ubuntu. The .deb adds no apt source, so a newer build
+# comes from running this again. steam-devices (Ubuntu's multiverse) holds the
+# udev rules that let a launcher other than Steam read game controllers.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+# apt downloads as the _apt user, which cannot read a 0700 mktemp directory.
+chmod 755 "$tmp"
+curl -fsSL --retry 3 \
+  https://launcher-public-service-prod06.ol.epicgames.com/launcher/api/installer/download/EpicGamesLauncher-x86_64.deb \
+  -o "$tmp/EpicGamesLauncher-x86_64.deb"
+chmod 644 "$tmp/EpicGamesLauncher-x86_64.deb"
+# A path with a slash makes apt-get treat the argument as a local deb and
+# resolve its dependencies from the archive, which dpkg -i alone would not.
+sudo apt-get install -y "$tmp/EpicGamesLauncher-x86_64.deb"
+omarchy-pkg-present epic-games-launcher
+omarchy-pkg-add steam-devices
 
 # Closing the Epic Games Launcher window minimizes it to the system tray by
 # default, leaving WebKitGTK and background polling running. Quit on close
