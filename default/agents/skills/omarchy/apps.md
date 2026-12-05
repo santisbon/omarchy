@@ -9,7 +9,7 @@ Read this before changing which app opens something, adding a web app or TUI lau
 | Terminal | foot | `omarchy default terminal <alacritty\|foot\|ghostty\|kitty>` |
 | Browser | Google Chrome | `omarchy default browser <chromium\|chrome\|brave\|brave-origin\|edge\|firefox\|zen\|ladybird>` |
 | Editor (GUI and `$EDITOR`) | Plain | `omarchy default editor <plain\|code\|cursor\|zed\|sublime_text\|helix\|vim\|emacs\|nvim>` |
-| Dictation | Superwhisper | `omarchy default dictation <superwhisper\|voxtype\|hex>` |
+| Dictation | Superwhisper | `omarchy default dictation superwhisper` |
 | Coding agent | chosen at first use | `omarchy default agent <claude\|codex\|opencode\|pi\|...>` |
 | Files | Folio | `xdg-mime default <app>.desktop inode/directory`, and rebind Super+Shift+F, which always opens Folio |
 | Images, video, music | Omaview | `xdg-mime default <app>.desktop <mimetype>` |
@@ -39,8 +39,9 @@ Run either without arguments for an interactive prompt. To put one on a key, use
 ## Installing and Removing Software
 
 ```bash
-omarchy pkg add <pkg...>          # From the Arch and Omarchy repos
-omarchy pkg aur add <pkg...>      # From the AUR
+omarchy pkg add <pkg...>          # From Ubuntu's archive and the distro's apt repository, with apt
+omarchy pkg snap add <pkg...>     # From the Snap Store
+omarchy pkg flatpak add <app-id>  # From Flathub
 omarchy pkg drop <pkg...>         # Remove packages
 omarchy pkg install / pkg remove  # Fuzzy pickers for browsing what to add or remove
 ```

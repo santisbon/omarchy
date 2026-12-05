@@ -72,13 +72,11 @@ These are interactive: run them in a terminal the user can see.
 
 ## Updates, Snapshots, and Recovery
 
-Always update with `omarchy update`, never `pacman -Syu` or `yay -Syu`: Omarchy's update takes a snapshot first and runs its migrations and config updates with the new packages, and Omarchy blocks a direct system upgrade.
+Always update with `omarchy update`, never `apt upgrade` alone: Omarchy's update takes a Timeshift snapshot first (on btrfs installs) and runs its migrations and config updates with the new packages.
 
 ```bash
 omarchy update                        # Snapshot, packages, migrations, config updates
 omarchy snapshot create               # Or: omarchy snapshot restore
-omarchy channel set <stable|rc|edge>  # Which Omarchy release stream to follow
-omarchy kernel [list|set <kernel>]    # Kernel Limine boots by default
 omarchy update firmware
 omarchy setup factory reset           # Back to a fresh install (destructive; confirm with the user first)
 ```
@@ -87,5 +85,5 @@ omarchy setup factory reset           # Back to a fresh install (destructive; co
 
 - `omarchy default agent <name>` picks the coding agent that `omarchy agent` and the bar's agents panel use. Personal rules for every agent go in `~/.agents/AGENTS.md` (`omarchy agent instructions --edit`).
 - `omarchy agent account list|add|use` manages Claude, Codex and Grok subscription accounts; `omarchy models use best <text|image|video|music>` runs the recommended open model of that kind on this machine.
-- `omarchy agent resume set [--agent <name>] [--session <id>|--continue] [--dir <path>] [--prompt <text>|--prompt-file <path>]` arms a one-shot resume that reopens the coding agent on the next login and disarms itself automatically (`status` inspects it, `off` cancels it). Pass `--session <id>` when you know your current session/conversation ID, `--continue` to rejoin the latest session in `--dir` (supported for `agy`, `claude`, `codex`, `pi`, `opencode`, and `kilo`), or omit both to open a fresh session with a concrete handoff prompt; if the agent needs another reboot, arm it again. On encrypted disks, unattended reboots also need Passwordless Login (`omarchy-setup-security-passwordless-login --active` checks it; never enable it without the user's go-ahead).
-- Dictation is Alt+Space, or hold Right Alt to talk; `omarchy default dictation <superwhisper|voxtype|hex>` picks the backend. Superwhisper installs a `superwhisper` skill of its own for its settings.
+- `omarchy agent resume set [--agent <name>] [--session <id>|--continue] [--dir <path>] [--prompt <text>|--prompt-file <path>]` arms a one-shot resume that reopens the coding agent on the next login and disarms itself automatically (`status` inspects it, `off` cancels it). Pass `--session <id>` when you know your current session/conversation ID, `--continue` to rejoin the latest session in `--dir` (supported for `agy`, `claude`, `codex`, `pi`, `opencode`, and `kilo`), or omit both to open a fresh session with a concrete handoff prompt; if the agent needs another reboot, arm it again. On encrypted disks, an unattended reboot stops at the disk passphrase prompt.
+- Dictation is Alt+Space; `omarchy default dictation superwhisper` picks the backend. Superwhisper installs a `superwhisper` skill of its own for its settings.

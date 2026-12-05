@@ -299,8 +299,9 @@ ca-certificates
 # evince: replaced by papers (above) (gnome-disk-utility, in the optional omarchy-desktop-apps package until 2026-10-16, is listed above; ffmpegthumbnailer is a dependency of omarchy-desktop)
 #
 # Omarchy v4.6.0's list, entries not listed above (2026-12-05):
-# folio, qtengine, omarchy-local-ai, omarchy-themes-intros, omarchy-themes-loops: separate packages
-#   (not in stonking; the distro's apt repository builds them, and oaxaca-desktop's Depends names them)
+# folio, qtengine, omarchy-local-ai, omarchy-themes-intros, omarchy-themes-loops (and
+#   omarchy-themes-backgrounds, which the themes need): separate packages (not in stonking; the
+#   distro's apt repository builds them, and oaxaca-desktop's Depends names them)
 # fantasi, flowtunes: separate packages in the distro's apt repository, installed from the menu, not preinstalled
 # nautilus, nautilus-python, sushi, yaru-icon-theme: Files (folio) replaces them, as in Omarchy
 # udiskie: omarchy-drive-automount (udisks2, above) replaces it, as in Omarchy
