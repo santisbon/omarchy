@@ -141,8 +141,10 @@ if (( ! needs_rebuild )) && [[ ! -d $sys_module/hid_asus && ! -d $sys_module/hid
 fi
 
 if (( needs_rebuild )); then
-  if ! sudo omarchy-boot-rebuild; then
-    echo "Could not rebuild the boot image; run omarchy-device-keyboard-toprow $state again once that is fixed." >&2
+  # initramfs-tools copies /etc/modprobe.d into the initramfs, where the
+  # keyboard drivers can load first.
+  if ! sudo update-initramfs -u; then
+    echo "Could not rebuild the initramfs; run omarchy-device-keyboard-toprow $state again once that is fixed." >&2
     exit 1
   fi
   sudo rm -f "$rebuild_pending"

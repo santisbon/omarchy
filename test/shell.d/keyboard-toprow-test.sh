@@ -25,17 +25,11 @@ cat >"$stub_bin/sudo" <<'SH'
 "$@"
 SH
 
-# The real omarchy-boot-rebuild on a Limine machine, so a kernel
-# limine-mkinitcpio skips while exiting 0 still counts as a failed rebuild.
-cat >"$stub_bin/omarchy-boot-backend" <<'SH'
-#!/bin/bash
-echo limine
-SH
-
-cat >"$stub_bin/limine-mkinitcpio" <<'SH'
+# update-initramfs, which fails when the test asks it to.
+cat >"$stub_bin/update-initramfs" <<'SH'
 #!/bin/bash
 echo rebuild >>"$TEST_LOG"
-[[ -z ${REBUILD_FAILS:-} ]] || echo "mkinitcpio failed for kernel linux"
+[[ -z ${REBUILD_FAILS:-} ]] || exit 1
 SH
 
 chmod +x "$stub_bin"/*

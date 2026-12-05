@@ -1,7 +1,5 @@
 # Display glitches on the HP ZBook Ultra G3a 16 (Ryzen AI Max+ PRO 495).
 
-limine_config_dir=${OMARCHY_ZBOOK_ULTRA_G3A_LIMINE_CONFIG_DIR:-/etc/limine-entry-tool.d}
-
 # The built-in panel flashes horizontal lines as soon as the GPU saturates
 # memory bandwidth (local image generation), and now and then at idle. The
 # display engine underflows: amdgpu_dm_dtn_log shows the OTG underflow bit set,
@@ -12,6 +10,14 @@ limine_config_dir=${OMARCHY_ZBOOK_ULTRA_G3A_LIMINE_CONFIG_DIR:-/etc/limine-entry
 # (amdgpu.sg_display=0), so Replay stays on. Stutter off costs some idle power;
 # drop this once amdgpu programs the watermarks so the panel doesn't underflow.
 # The 14 inch G3a reports another product name and has not been tested.
+#
+# dcdebugmask is an amdgpu module option, so it goes in a modprobe.d file
+# (initramfs-tools copies /etc/modprobe.d into the initramfs, where amdgpu may
+# load); the caller rebuilds the initramfs.
 if omarchy-hw-x86 && omarchy-hw-match "ZBook Ultra G3a 16"; then
-  OMARCHY_BOOT_LIMINE_DROPINS=$limine_config_dir omarchy-boot-cmdline set hp-zbook-ultra-g3a-display amdgpu.dcdebugmask=0x2
+  mkdir -p /etc/modprobe.d
+  cat >/etc/modprobe.d/omarchy-hp-zbook-ultra-g3a-display.conf <<'EOF2'
+# Memory stutter off on the HP ZBook Ultra G3a 16's display engine (install/hardware/hp/fix-hp-zbook-ultra-g3a-display.sh).
+options amdgpu dcdebugmask=0x2
+EOF2
 fi

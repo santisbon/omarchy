@@ -1,24 +1,26 @@
-echo "Let AMD GPUs map all of RAM but 8 GiB, not half"
+echo "Let integrated AMD and Intel GPUs map all of RAM but 8 GiB, not half"
 
-# See omarchy-apply-gpu-memory. The cap is a kernel option, so it takes a
-# boot image rebuild and applies from the next boot. A machine-wide marker,
-# written only after the rebuild, records that this one is done, so a retry
-# after a failed rebuild writes and rebuilds again and a second user's run
-# does nothing.
+# See omarchy-apply-gpu-memory. The cap is ttm's pages_limit module option, so
+# the initramfs is rebuilt to carry it and it applies from the next boot. A
+# machine-wide marker, written only after the rebuild, records that this one is
+# done, so a retry after a failed rebuild writes and rebuilds again and a second
+# user's run does nothing.
 done_marker=/var/lib/omarchy/migrations/1794855305-done
 if [[ -e $done_marker ]]; then
   exit 0
 fi
 
-sudo env PATH="$PATH" omarchy-apply-gpu-memory || exit 1
+output=$(sudo env PATH="$PATH" omarchy-apply-gpu-memory) || exit 1
+[[ -n $output ]] && echo "$output"
 
-# No AMD GPU, or 16 GB or less where the kernel's default is as high.
-if [[ -z $(omarchy-boot-cmdline get amd-gpu-memory) ]]; then
+# No integrated GPU it covers, or 16 GB or less where the kernel's default is
+# as high: nothing was written.
+if [[ ! -f /etc/modprobe.d/omarchy-gpu-memory.conf ]]; then
   exit 0
 fi
 
-if ! sudo omarchy-boot-rebuild; then
-  echo "A boot image was not rebuilt. Fix the error above, then run omarchy-migrate again before rebooting." >&2
+if ! sudo update-initramfs -u; then
+  echo "The initramfs was not rebuilt. Fix the error above, then run omarchy-migrate again before rebooting." >&2
   exit 1
 fi
 

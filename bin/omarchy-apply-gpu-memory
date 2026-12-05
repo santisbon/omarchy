@@ -15,14 +15,13 @@ set -euo pipefail
 # 16 GB or less the default is already as high, so nothing is set.
 #
 # amdgpu sizes its GTT from the cap when it loads, and xe sizes its own share
-# at all of RAM, leaving the cap as the only limit, so this writes a boot
-# setting and builds nothing; the caller rebuilds the boot image, and the new
-# cap applies from the next boot. The parameter group keeps the name it had
-# when only AMD got it, which omarchy-local-ai reads to tell a raise is waiting.
+# at all of RAM, leaving the cap as the only limit. The cap is ttm's
+# pages_limit option, written to a modprobe.d file; initramfs-tools copies
+# /etc/modprobe.d into the initramfs, where ttm may load first, so the caller
+# rebuilds the initramfs (update-initramfs -u) when this prints "Letting", and
+# the new cap applies from the next boot. Exits 0 either way.
 
-# Written through omarchy-boot-cmdline as the amd-gpu-memory group; the test
-# seam names Limine's drop-in file.
-drop_in="${OMARCHY_AMD_GPU_MEMORY_CONF:-/etc/limine-entry-tool.d/amd-gpu-memory.conf}"
+conf="${OMARCHY_GPU_MEMORY_CONF:-/etc/modprobe.d/omarchy-gpu-memory.conf}"
 pci_devices_path="${OMARCHY_PCI_DEVICES_PATH:-/sys/bus/pci/devices}"
 meminfo="${OMARCHY_MEMINFO:-/proc/meminfo}"
 reserve_kib=$(( 8 * 1024 * 1024 ))
@@ -57,13 +56,12 @@ if (( pages <= total_kib / 2 / page_kib )); then
   exit 0
 fi
 
-cmdline() {
-  OMARCHY_BOOT_LIMINE_DROPINS=$(dirname "$drop_in") omarchy-boot-cmdline "$1" "$(basename "$drop_in" .conf)" "${@:2}"
-}
+setting="options ttm pages_limit=$pages"
 
-if [[ $(cmdline get) == "ttm.pages_limit=$pages" ]]; then
+if [[ -f $conf ]] && grep -qx "$setting" "$conf"; then
   echo "The GPU can already map $(( pages * page_kib / 1024 / 1024 )) GiB"
 else
-  cmdline set "ttm.pages_limit=$pages"
+  mkdir -p "$(dirname "$conf")"
+  printf '%s\n%s\n' "# Let an integrated GPU map all of RAM but 8 GiB (omarchy-apply-gpu-memory)." "$setting" >"$conf"
   echo "Letting the GPU map $(( pages * page_kib / 1024 / 1024 )) GiB from the next boot"
 fi
