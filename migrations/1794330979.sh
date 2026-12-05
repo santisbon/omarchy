@@ -1,33 +1,36 @@
 echo "Replace Nautilus with Files as the file manager"
 
-# Nautilus goes, with its extensions and its previewer. nautilus-dropbox
-# depends on it, so it goes too. Only these: removing their dependencies as
-# well (pacman -s) would take whatever arrived with them first, which on some
-# installs is Papers and xdg-user-dirs, both Omarchy defaults. pacman -Qq names
-# the installed package, which is a replacement like nautilus-typeahead where
-# one provides nautilus.
+# Files comes from the distro's apt repository as a dependency of the
+# omarchy-desktop package. Until an update has brought it, keep Nautilus and
+# stay pending, so folders always have a file manager.
+if omarchy-pkg-missing folio; then
+  echo "Waiting for the omarchy-desktop package that brings Files" >&2
+  exit 75
+fi
+
+# Nautilus goes, with its Python extension support and its previewer. Only
+# these: Papers and nautilus-dropbox (which ships the dropbox command) need
+# only libnautilus-extension4, which stays. apt-get's simulation names every
+# package the removal would take; an extension installed on top goes with
+# them, and anything else that needs Nautilus keeps it, and Files stays the
+# second file manager: both would own org.freedesktop.FileManager1.service.
 nautilus_packages=()
-for package_name in nautilus nautilus-python nautilus-dropbox sushi; do
-  installed=$(pacman -Qq "$package_name" 2>/dev/null) && nautilus_packages+=("$installed")
+for package_name in nautilus python3-nautilus gnome-sushi; do
+  omarchy-pkg-present "$package_name" && nautilus_packages+=("$package_name")
 done
 
-# Extensions installed on top, like nautilus-open-any-terminal and
-# ghostty-nautilus, need these too, so they go with them. Anything else that
-# needs Nautilus, like GNOME's xdg-desktop-portal-gnome, keeps it, and Files
-# stays out: both own org.freedesktop.FileManager1.service.
 removing=()
 needed_by=""
 if (( ${#nautilus_packages[@]} )); then
-  removal=$(pacman -Rc --print --print-format %n "${nautilus_packages[@]}")
-  mapfile -t removing <<<"$removal"
-  needed_by=$(printf '%s\n' "${removing[@]}" | grep -v -e nautilus -e '^sushi$' || true)
+  mapfile -t removing < <(LC_ALL=C apt-get -s remove -- "${nautilus_packages[@]}" | awk '$1 == "Remv" { print $2 }')
+  needed_by=$(printf '%s\n' "${removing[@]}" | grep -v -e nautilus -e '^gnome-sushi$' || true)
 fi
 
 if [[ -n $needed_by ]]; then
   echo "Keeping Nautilus as the file manager: ${needed_by//$'\n'/, } still need it."
   echo "To switch to Files, remove those, then run: rm ~/.local/state/omarchy/migrations/1794330979.sh && omarchy-migrate"
 
-  # The packaged mimeapps.list names Files, which can't be installed here, so
+  # The packaged mimeapps.list names Files, which is not the file manager here, so
   # folders would open in whatever else claims them. Nautilus opens them,
   # unless a personal list already says what does: the desktop's own, the
   # one in ~/.config, or the older one in ~/.local/share.
@@ -41,16 +44,10 @@ if [[ -n $needed_by ]]; then
   fi
 else
   if (( ${#removing[@]} )); then
-    # Cache the incoming package and its dependencies before removing the
-    # current file manager. Remove exactly what was checked above, so a
-    # package installed since then stops the removal instead of going with it.
-    if omarchy-pkg-missing folio; then
-      sudo pacman -Sw --noconfirm -- folio
-    fi
-    sudo pacman -Rn --noconfirm "${removing[@]}"
+    # Remove exactly what was checked above, so a package installed since then
+    # stops the removal instead of going with it.
+    sudo apt-get remove -y -- "${removing[@]}"
   fi
-
-  omarchy-pkg-add folio
 
   # The packaged mimeapps.list now names Files, but a personal one in ~/.config
   # still wins, so point any Nautilus association there at Files too.
