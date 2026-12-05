@@ -1,21 +1,26 @@
 # Install OpenRazer on Razer laptops so the keyboard lighting follows the theme.
+#
+# Omarchy builds the OpenRazer modules into its own kernel. Ubuntu has them only
+# as openrazer-driver-dkms, which builds them on the machine with DKMS. Under
+# Secure Boot the kernel loads such a module only when it is signed with a
+# Machine Owner Key, which this distro never asks for, so the driver is
+# installed only when the firmware is not enforcing Secure Boot (the same rule
+# as install/hardware/fix-bcm43xx.sh). Ubuntu's driver package gives the
+# plugdev group the lighting controls (its razer_mount udev helper), which the
+# installer already gives the first user.
 
 if omarchy-hw-razer; then
-  # --ask 4 lets pacman replace a hand-installed openrazer-driver-dkms, which conflicts.
-  if omarchy-pkg-present openrazer-driver-dkms; then
-    pacman -S --noconfirm --needed --ask 4 linux-omarchy-openrazer openrazer-driver
+  if mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
+    echo "Razer laptop detected, but Secure Boot is enabled: OpenRazer's DKMS driver would not load, so it is not installed"
   else
-    OMARCHY_PKG_DEFER=1 omarchy-pkg-add linux-omarchy-openrazer openrazer-driver
-  fi
+    echo "Razer laptop detected"
+    OMARCHY_PKG_DEFER=1 omarchy-pkg-add openrazer-driver-dkms
 
-  # Only the openrazer group may write the lighting controls. Create the system
-  # group up front when openrazer-driver is deferred so usermod does not need a
-  # separate post-flush queue; systemd-sysusers is a no-op once it exists.
-  if [[ -n ${OMARCHY_INSTALL_USER:-} ]]; then
-    groupadd -rf openrazer
-    usermod -aG openrazer "$OMARCHY_INSTALL_USER"
-  else
-    mkdir -p /var/lib/omarchy/provisioning
-    grep -qxF openrazer /var/lib/omarchy/provisioning/groups 2>/dev/null || echo openrazer >>/var/lib/omarchy/provisioning/groups
+    if [[ -n ${OMARCHY_INSTALL_USER:-} ]]; then
+      usermod -aG plugdev "$OMARCHY_INSTALL_USER"
+    else
+      mkdir -p /var/lib/omarchy/provisioning
+      grep -qxF plugdev /var/lib/omarchy/provisioning/groups 2>/dev/null || echo plugdev >>/var/lib/omarchy/provisioning/groups
+    fi
   fi
 fi

@@ -49,8 +49,8 @@ qmk-hid
 
 # Razer keyboard lighting: DKMS, installed only while Secure Boot is off
 openrazer-driver-dkms
-openrazer-daemon
 
-# Apple Intel Macs: FaceTime HD camera, DKMS (the distro's apt repository), installed only
-# while Secure Boot is off
+# Apple Intel Macs: FaceTime HD camera, DKMS, and the fetcher that downloads its firmware from
+# Apple on the Mac (both from the distro's apt repository), installed only while Secure Boot is off
 facetimehd-dkms
+facetimehd-firmware-fetcher

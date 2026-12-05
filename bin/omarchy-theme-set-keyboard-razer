@@ -11,7 +11,7 @@ hex=$(<"$RAZER_THEME")
 hex=${hex#\#}
 [[ $hex =~ ^[0-9A-Fa-f]{6}$ ]] || exit 0
 
-# OpenRazer takes the color as three raw bytes. Only the openrazer group may
+# OpenRazer takes the color as three raw bytes. Only the plugdev group may
 # write it, which a user joins at install and holds from their next login.
 for effect in /sys/bus/hid/drivers/razerkbd/*/matrix_effect_static; do
   if [[ -w $effect ]]; then
