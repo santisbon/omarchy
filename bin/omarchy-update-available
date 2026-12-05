@@ -27,11 +27,16 @@ fi
 # them as they are: no apt-get update, and therefore no sudo, from a bar
 # widget. apt list prints one line per package in the form
 #   name/suite new-version arch [upgradable from: old-version]
-# and the distro's own packages all share the omarchy- prefix. The line is
-# reshaped to "name old -> new", the shape Omarchy printed before.
+# which is reshaped to "name old -> new", the shape Omarchy printed before.
+# Until the first omarchy update, any package counts: a machine installed from
+# older media needs one even when the distro's own packages are current. After
+# that, only the distro's own packages, which all share the omarchy- prefix.
+pattern='^omarchy-'
+omarchy-done check first-update || pattern='.'
+
 mapfile -t package_updates < <(
   apt list --upgradable 2>/dev/null |
-    awk -F'[/ ]' '$1 ~ /^omarchy-/ {
+    awk -F'[/ ]' -v pattern="$pattern" 'NR > 0 && /upgradable from:/ && $1 ~ pattern {
       old = $0; sub(/.*upgradable from: /, "", old); sub(/\].*/, "", old)
       print $1, old, "->", $3
     }' || true

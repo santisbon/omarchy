@@ -27,7 +27,7 @@ fi
 case "$1" in
 code) selection="code"; editor="code"; name="VSCode"; glyph= ;;
 codium) selection="codium"; editor="codium"; name="VSCodium"; glyph= ;;
-cursor) selection="cursor"; editor="cursor"; name="Cursor"; glyph= ;;
+cursor) selection="cursor"; editor="cursor"; name="Grok Build"; glyph= ;;
 zed | zeditor) selection="zed"; editor="zeditor"; name="Zed"; glyph= ;;
 sublime_text | subl) selection="sublime_text"; editor="subl"; name="Sublime Text"; glyph= ;;
 helix) selection="helix"; editor="helix"; name="Helix"; glyph= ;;
@@ -59,14 +59,20 @@ if [[ $needs_install == "true" ]]; then
     code) omarchy-install-editor-vscode ;;
     codium) omarchy-install-editor-vscodium ;;
     sublime_text) omarchy-install-editor-sublime ;;
-    vim) omarchy-pkg-add vim ;;
+    vim) echo "Installing $name..."; omarchy-pkg-add vim ;;
     emacs) omarchy-install-editor-emacs ;;
-    nvim) omarchy-pkg-add neovim ;;
+    nvim) echo "Installing $name..."; omarchy-pkg-add neovim ;;
     esac || exit 1
   fi
 fi
 
 mkdir -p "$(dirname "$editor_file")"
 printf '%s\n' "$editor" >"$editor_file"
+
+# Files and other apps open a text file with what mimeapps.list names for
+# its type, not Omarchy's own default. Point every text type at the editor
+# handler, which opens the editor recorded above, so the choice made here is
+# the one every app follows.
+omarchy-cmd-editor-mimetypes
 
 omarchy-notification-send -g $glyph "$(omarchy-i18n default.editorSet "$name")"

@@ -44,6 +44,19 @@ copy_chromium_flags() {
   seed_chromium_initial_preferences
 }
 
+# A Chromium browser starts on the system title bar, which gives it Omarchy's
+# titlebar when it floats, in place of a frame of its own with only the empty
+# end of the tab strip to drag it by. Only a profile that does not exist yet is
+# seeded: the browser owns its Preferences once it has run.
+seed_system_title_bar() {
+  local preferences="${XDG_CONFIG_HOME:-$HOME/.config}/$1/Default/Preferences"
+
+  if [[ ! -e $preferences ]]; then
+    mkdir -p "$(dirname "$preferences")"
+    printf '{"browser":{"custom_chrome_frame":false}}\n' >"$preferences"
+  fi
+}
+
 setup_firefox_wayland() {
   mkdir -p ~/.config/environment.d
   echo "MOZ_ENABLE_WAYLAND=1" > ~/.config/environment.d/omarchy-firefox-wayland.conf
@@ -79,6 +92,7 @@ chrome)
 
   setup_chromium_policy_directory /etc/opt/chrome/policies/managed
   copy_chromium_flags ~/.config/chrome-flags.conf
+  seed_system_title_bar google-chrome
   omarchy-theme-set-browser
   omarchy-lifecycle-dispatch post-install chrome
   announce_browser_installed "Chrome"
@@ -95,6 +109,7 @@ chromium)
   omarchy-pkg-add chromium || exit 1
   setup_chromium_policy_directory /etc/chromium/policies/managed
   copy_chromium_flags ~/.config/chromium-flags.conf
+  seed_system_title_bar chromium
   omarchy-theme-set-browser
   omarchy-lifecycle-dispatch post-install chromium
   announce_browser_installed "Chromium"
@@ -111,6 +126,7 @@ brave-origin)
   omarchy-pkg-add brave-origin || exit 1
   setup_chromium_policy_directory /etc/brave/policies/managed
   copy_chromium_flags ~/.config/brave-flags.conf
+  seed_system_title_bar BraveSoftware/Brave-Origin
   omarchy-theme-set-browser
   omarchy-lifecycle-dispatch post-install brave-origin
   announce_browser_installed "Brave Origin"

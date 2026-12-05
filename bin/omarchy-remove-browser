@@ -25,7 +25,7 @@ chrome)
   # The deb wrote these on install; purge leaves them behind.
   sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/trusted.gpg.d/google-chrome.gpg
   rm -f ~/.config/chrome-flags.conf
-  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/omarchy.json
+  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/omarchy.json /etc/opt/chrome/policies/recommended/omarchy.json /etc/opt/chrome/policies/managed/omarchy-extensions.json
   note_default_browser_removed google-chrome.desktop
   ;;
 chromium)
@@ -33,7 +33,7 @@ chromium)
   omarchy-pkg-drop chromium
   omarchy-pkg-repo-remove xtradeb
   rm -f ~/.config/chromium-flags.conf
-  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/omarchy.json
+  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/omarchy.json /etc/chromium/policies/recommended/omarchy.json
   note_default_browser_removed chromium.desktop
   ;;
 brave-origin)

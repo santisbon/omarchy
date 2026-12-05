@@ -1,0 +1,57 @@
+#!/bin/bash
+
+# omarchy:summary=Install a coding agent's CLI
+# omarchy:args=[--check|--tool] <agent>
+# omarchy:examples=omarchy install ai cli claude | omarchy install ai cli --check codex
+
+# Every coding agent installs through mise, for this user, as the default agent
+# does: omarchy-default-agent keeps the list of agents and the mise tool each
+# is, and mise keeps them current. Install > AI > CLI and the agents panel
+# install one here. --check answers whether the agent is installed, and --tool
+# names its mise tool.
+
+mode=install
+if [[ ${1:-} == "--check" || ${1:-} == "--tool" ]]; then
+  mode=${1#--}
+  shift
+fi
+
+agent=${1:-}
+if [[ -z $agent ]] || ! tool=$(omarchy-default-agent --tool "$agent" 2>/dev/null); then
+  echo "Usage: omarchy-install-ai-cli [--check|--tool] <agent>" >&2
+  exit 1
+fi
+
+case "$mode" in
+tool)
+  echo "$tool"
+  exit 0
+  ;;
+check)
+  omarchy-default-agent --installed "$agent"
+  exit
+  ;;
+esac
+
+# A CLI that needs extra setup of its own (defaults, post-install config) lives
+# in omarchy-install-ai-cli-<agent> and calls back here with
+# OMARCHY_INSTALL_AI_CLI_BASE=1 for the install and shared agent setup.
+if [[ -z ${OMARCHY_INSTALL_AI_CLI_BASE:-} ]]; then
+  installer="${OMARCHY_PATH:-/usr/share/omarchy}/bin/omarchy-install-ai-cli-$agent"
+  if [[ -x $installer ]]; then
+    exec "$installer"
+  fi
+fi
+
+if ! omarchy-default-agent --install-only "$agent"; then
+  echo "Could not install $agent with mise" >&2
+  exit 1
+fi
+
+# An installed agent gets its account dispatcher, herdr's hooks, a launcher of
+# its own beside Agent, and the shared ~/.agents/AGENTS.md from its first
+# session.
+omarchy-agent-account-dispatch "$agent"
+omarchy-agent-integrate-herdr "$agent"
+omarchy-agent-launcher "$agent" || true
+omarchy-agent-instructions "$agent" >/dev/null || true

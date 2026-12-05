@@ -11,6 +11,14 @@ local non_latin_us_variants = " chr rus "
 
 local vconsole = keyboard.selected()
 
+local function is_non_latin(layout, variant)
+  local v = variant or ""
+  if layout == "rs" and v:match("^latin") and not v:match("^latinunicode") then
+    return false
+  end
+  return non_latin_layouts:find(" " .. (layout or "") .. " ", 1, true) ~= nil
+end
+
 local kb_layout = vconsole.XKBLAYOUT or "us"
 local kb_variant = vconsole.XKBVARIANT or ""
 -- The keyboard works as on any other system: the model and options the installer wrote
@@ -26,7 +34,7 @@ local kb_options = installed.XKBOPTIONS or ""
 -- layout that's currently active, so Omarchy's Latin-keysym bindings (SUPER + W
 -- and friends) only fire when a Latin layout leads. Installing with a non-Latin
 -- one would otherwise leave the desktop unusable.
-if non_latin_layouts:find(" " .. kb_layout:match("^[^,]*") .. " ", 1, true) then
+if is_non_latin(kb_layout:match("^[^,]*"), kb_variant:match("^[^,]*")) then
   -- Variants pair with layouts by position. A list that already names us (as in
   -- "ru,us") moves that entry and its variant to the front rather than gaining a
   -- second us, which would make the toggle cycle through a duplicate.
@@ -60,12 +68,19 @@ if non_latin_layouts:find(" " .. kb_layout:match("^[^,]*") .. " ", 1, true) then
 end
 
 -- Saved selections already include their Latin-leading layout. Keep the
--- installer's layout-switching shortcut when a non-Latin layout remains.
+-- installer's layout-switching shortcut when a non-Latin or multi-layout
+-- Serbian selection remains, unless the installer's options already name a switching key.
 if not kb_options:find("grp:", 1, true) then
-  for layout in kb_layout:gmatch("[^,]+") do
-    if non_latin_layouts:find(" " .. layout .. " ", 1, true) then
-      kb_options = kb_options == "" and "grp:alts_toggle" or kb_options .. ",grp:alts_toggle"
-      break
+  local layouts = {}
+  for layout in (kb_layout .. ","):gmatch("([^,]*),") do
+    layouts[#layouts + 1] = layout
+  end
+  if #layouts > 1 then
+    for _, layout in ipairs(layouts) do
+      if non_latin_layouts:find(" " .. layout .. " ", 1, true) then
+        kb_options = kb_options == "" and "grp:alts_toggle" or kb_options .. ",grp:alts_toggle"
+        break
+      end
     end
   end
 end
@@ -111,5 +126,5 @@ end
 
 terminal_scroll("(Alacritty|kitty)", "(Alacritty|kitty)", 1.5)
 -- foot only applies its scrollback multiplier to wheel clicks, not precise touchpad scrolling.
-terminal_scroll("foot", "foot", 2.0)
+terminal_scroll("foot", "foot", 1.5)
 terminal_scroll("com.mitchellh.ghostty", "Ghostty", 0.2)

@@ -16,7 +16,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 # (which sudoers reads as "any arguments"), widens a grant and fails here. A new
 # drop-in needs a row: the grant it carries is reviewed here or nowhere.
 declare -A expected=(
-  [omarchy-locale-generate]="%sudo ALL=(root) NOPASSWD: $(jq -r 'keys | sort | map("/usr/bin/omarchy-locale-generate " + .) | join(", ")' "$registry")"
+  [omarchy-locale-generate]="%sudo ALL=(root) NOPASSWD: $(jq -rs 'add | keys | map("/usr/bin/omarchy-locale-generate " + .) | join(", ")' "$registry" "$ROOT/default/i18n/regions.json")"
   [omarchy-sudo-timeout]='Defaults timestamp_timeout=10'
   [omarchy-theme-browser]='%sudo ALL=(root) NOPASSWD: /usr/bin/omarchy-theme-set-browser-policy [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]'
   [omarchy-timezone]='%sudo ALL=(root) NOPASSWD: /usr/bin/timedatectl ^set-timezone [A-Za-z0-9_+][A-Za-z0-9_+.-]*(/[A-Za-z0-9_+][A-Za-z0-9_+.-]*)*$'
@@ -57,7 +57,8 @@ fi
 # Mirrors how sudoers matches one NOPASSWD command list against an invocation:
 # the command path must be equal; an entry without arguments admits any; an
 # argument spec wrapped in ^...$ is an extended regex and anything else an
-# fnmatch glob, either one matched against the arguments joined by spaces.
+# fnmatch glob, either one matched against the arguments joined by spaces; and
+# "" admits only no arguments at all.
 sudoers_permits() {
   local dropin=$1 command=$2 args="${*:3}" spec entry pattern
   local -a entries
@@ -69,7 +70,9 @@ sudoers_permits() {
       return 0
     elif [[ $entry == "$command "* ]]; then
       pattern=${entry#"$command "}
-      if [[ $pattern == "^"*'$' ]]; then
+      if [[ $pattern == '""' ]]; then
+        [[ -z $args ]] && return 0
+      elif [[ $pattern == "^"*'$' ]]; then
         [[ $args =~ $pattern ]] && return 0
       else
         # shellcheck disable=SC2053 # the rule's argument is a glob

@@ -34,8 +34,11 @@ fd-find
 fontconfig
 foot
 fzf
+ghostscript
 git
 gnome-themes-extra
+google-chrome
+greetd
 grim
 gpu-screen-recorder-cli
 gum
@@ -69,8 +72,6 @@ papers
 # neovim: Ubuntu's, without Omarchy's LazyVim configuration (omarchy-nvim builds its plugin cache
 # with network access, which this distro's package builds do not have); 2026-10-14
 neovim
-nautilus
-python3-nautilus
 fonts-noto-core
 fonts-noto-cjk
 fonts-noto-color-emoji
@@ -124,9 +125,21 @@ pipewire-libcamera
 # connectivity-check.ubuntu.com, which the network panel's Open Captive Portal button reads; in
 # stonking's main component at 1.58.1-1ubuntu3 (2026-11-05).
 network-manager-config-connectivity-ubuntu
-# x11-xserver-utils: xsetroot, which default/hypr/startup-cursor.lua runs for XWayland's cursor;
-# Arch ships xsetroot as xorg-xsetroot (2026-11-05).
+# x11-xserver-utils: xrandr, which omarchy-tray-context-menu runs to place a Wine tray icon's
+# menu on its monitor; Arch ships xrandr as xorg-xrandr (2026-12-05).
 x11-xserver-utils
+# Omarchy v4.6.0's additions that Ubuntu carries (2026-12-05):
+# podman, crun: local models run as rootless Podman containers on crun (bin/omarchy-models)
+podman
+crun
+# cmake: the agents' omarchy-make-app skill builds Qt apps with it
+cmake
+# kmscon, fonts-terminus: the console that draws first-boot owner setup after a factory reset
+# (install/provisioning/kmscon.sh), and its Terminus console font
+kmscon
+fonts-terminus
+# udisks2: omarchy-drive-automount mounts drives through it, in place of udiskie
+udisks2
 qrencode
 qt6-image-formats-plugins
 # rfkill: omarchy-bluetooth-power, -restart-bluetooth and -restart-wifi run it; Arch ships the
@@ -179,11 +192,9 @@ libpulse-dev
 # snapd: the Snap Store, its socket enabled by the package, decided 2026-10-10 (step 4 had pinned it out)
 snapd
 socat
-gnome-sushi
 system-config-printer
 tesseract-ocr
 tesseract-ocr-eng
-udiskie
 # ufw: Ubuntu's default firewall tool; install/config/firewall.sh turns it on with LocalSend's port
 ufw
 # unattended-upgrades: Ubuntu desktops get daily security updates through it (it reaches a
@@ -192,10 +203,10 @@ ufw
 unattended-upgrades
 wireless-regdb
 wl-clipboard
+wlroots0.20
 wtype
 fonts-font-awesome
 xdg-terminal-exec
-yaru-theme-icon
 # yt-dlp: the Download Video Chromium extension's native messaging host runs it
 # (bin/omarchy-chromium-ytdlp-host); ffmpeg, which it merges streams with, is already in the image
 yt-dlp
@@ -286,3 +297,23 @@ ca-certificates
 #   starship, zoxide and eza came back on 2026-10-16, listed above)
 # wf-recorder, libsecret-tools: nothing in the port calls them (unzip and whois came back 2026-10-16, listed above)
 # evince: replaced by papers (above) (gnome-disk-utility, in the optional omarchy-desktop-apps package until 2026-10-16, is listed above; ffmpegthumbnailer is a dependency of omarchy-desktop)
+#
+# Omarchy v4.6.0's list, entries not listed above (2026-12-05):
+# folio, qtengine, omarchy-local-ai, omarchy-themes-intros, omarchy-themes-loops: separate packages
+#   (not in stonking; the distro's apt repository builds them, and oaxaca-desktop's Depends names them)
+# fantasi, flowtunes: separate packages in the distro's apt repository, installed from the menu, not preinstalled
+# nautilus, nautilus-python, sushi, yaru-icon-theme: Files (folio) replaces them, as in Omarchy
+# udiskie: omarchy-drive-automount (udisks2, above) replaces it, as in Omarchy
+# omaview, plain, omarchy-screensaver: left out by the distro's maintainer; imv, mpv, nano and the
+#   terminal screensaver stay
+# google-chrome: Chromium stays the preinstalled browser (docs/6, choice 3)
+# greetd, seatd, sway, wlroots0.20, adwaita-cursors: Omarchy's login screen and initramfs boot splash,
+#   left out by the distro's maintainer; SDDM and Plymouth stay
+# omarchy-boot-secure: Ubuntu's signed shim, GRUB and kernel give Secure Boot
+# maplemono-nf-cn-basic: the China edition's font, left out with the edition
+# nodejs, uv, pi-coding-agent, playwright-cli: coding agents and their tools install per user through
+#   mise (docs/6, choice 69)
+# noto-fonts-cjk-vf: fonts-noto-cjk (above) is Ubuntu's CJK font
+# ghostscript: comes in as a dependency of cups-filters
+# rtkit: session layer (a dependency of the session package)
+# xorg-xrandr: x11-xserver-utils (above)

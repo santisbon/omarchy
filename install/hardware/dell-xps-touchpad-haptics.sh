@@ -5,5 +5,5 @@
 # install fetches it from there; Hardware > Touchpad Haptics sets the preset.
 
 if omarchy-hw-dell-xps-haptic-touchpad; then
-  omarchy-pkg-add dell-xps-touchpad-haptics
+  OMARCHY_PKG_DEFER=1 omarchy-pkg-add dell-xps-touchpad-haptics
 fi

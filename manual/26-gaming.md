@@ -1,12 +1,12 @@
 # Gaming
 
-Omarchy isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Omarchy ships with a whole suite of gaming options — Steam and RetroArch for native and retro play, Battle.net, Lutris, and Heroic for non-Steam stores, Xbox Cloud Gaming + NVIDIA GeForce NOW for cloud, plus the evergreen Minecraft.
+Omarchy isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Omarchy ships with a whole suite of gaming options — Steam and RetroArch for native and retro play, the Epic Games Launcher, Battle.net, Lutris, and Heroic for non-Steam stores, Moonlight for PC streaming, Xbox Cloud Gaming + NVIDIA GeForce NOW for cloud, plus the evergreen Minecraft.
 
-> **Oaxaca: removed.** Omarchy's version of this paragraph also names Moonlight for PC streaming, which Oaxaca does not preinstall. Battle.net, in the list above, is not in Oaxaca either.
+> **Oaxaca: removed.** Battle.net, in the list above, is not in Oaxaca.
 
 Thanks to Valve's incredible work on [the proton compatibility layer](https://en.wikipedia.org/wiki/Proton_(software)), there are now tens of thousands of playable modern games on Linux. Oh, and did you know that the [Steam Deck](https://store.steampowered.com/steamdeck/) actually runs Arch!
 
-All gaming installers live under _Install > Gaming_ in the Omarchy menu (`Super + Space`). If you ever want to undo one, use _Remove > Gaming_.
+All gaming installers live under _Install > Gaming_ in the Omarchy menu (`Super + Space`). If you ever want to undo one, use _Remove > Gaming_. Epic Games, Minecraft, NVIDIA GeForce NOW, Battle.net, Lutris, and Heroic are offered on x86 machines only.
 
 ## Steam
 
@@ -21,6 +21,22 @@ Note that Steam can take 10-20 seconds to start up, and it's not going to provid
 > **Oaxaca: added.** Steam's windows float, so Steam's main window stays above a game that opens in a window. Click the game and press `Super + F` to make it full screen, or click Steam's window and press `Super + W` to close it; Steam and the game keep running.
 
  ![gaming-steam](images/gaming-steam.webp)
+
+## Epic Games
+
+Install the [Epic Games Launcher](https://launcher.epicgames.com/) by selecting _Install > Gaming > Epic Games_ from the Omarchy menu (`Super + Space`).
+
+### Fortnite
+
+Fortnite runs on Omarchy in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
+
+1. Set up [Secure Boot](48-security.md#secure-boot).
+2. Install the Epic Games Launcher, sign in, and install Fortnite.
+3. Start Fortnite and follow any Easy Anti-Cheat prompts.
+
+Tournaments aren't available in the Linux beta yet. See [Epic's Linux beta FAQ](https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta).
+
+> **Oaxaca: works differently.** Oaxaca does not have Omarchy's Secure Boot setup or Omarchy's kernel: Oaxaca boots with Secure Boot on through Ubuntu's signed shim, GRUB and kernel instead. Whether Easy Anti-Cheat accepts Fortnite on Ubuntu's kernel has not been checked.
 
 ## RetroArch
 
@@ -44,7 +60,7 @@ You can also give a favorite game its own entry in the app launcher with _Instal
 
 Install the Xbox Cloud Gaming web app by selecting _Install > Gaming > Xbox Cloud Gaming_ from the Omarchy menu (`Super + Space`). It's "just" a web app for the service, but it's quick to start and runs great at 1080p.
 
-If you already have Xbox Game Pass, this is a solid way to play Fortnite and other titles you can't run natively on Linux.
+Where the service is available, Fortnite streams for free with a Microsoft account, and Game Pass plans with cloud play open up the rest of the catalog.
 
  ![gaming-xbox-cloud](images/gaming-xbox-cloud.webp)
 
@@ -66,11 +82,21 @@ Like Steam, note that it can take a while after logging in or starting up for th
 
 ## Xbox Controllers
 
-Install support for Bluetooth Xbox controllers by selecting _Install > Gaming > Xbox Controllers_ from the Omarchy menu (`Super + Space`). Pair the controllers via Bluetooth (`Super + Ctrl + B`) and they'll work in all your games. You don't need this if you're just hardwiring your controller with a USB-C cable.
+Xbox controllers just work. Plug one in with a USB cable, or pair it over Bluetooth (`Super + Ctrl + B`).
+
+If a wireless controller keeps flashing after pairing, run _Install > Gaming > Xbox Controllers_ from the Omarchy menu (`Super + Space`) if it's there, then forget the controller and pair it again. Other Bluetooth devices may need pairing again too.
+
+If you've installed another kernel or held Omarchy's kernel back from updates, _Install > Gaming > Xbox Controllers_ adds Bluetooth support for use with Secure Boot off. To switch to the signed driver, go back to just Omarchy's kernel, let it update, then run `omarchy install gaming xbox-controllers`.
 
 > **Oaxaca: works differently.** The Xbox Controllers installer installs Ubuntu's `xpadneo-dkms`, a kernel module compiled on the machine, which needs a Secure Boot key (a Machine Owner Key) enrolled when Secure Boot is on. The installer then asks you to choose a one-time password; at the next restart, press a key within 10 seconds when the blue screen says "Press any key to perform MOK management", choose _Enroll MOK_, type that password, and choose _Reboot_. Ubuntu's kernel already runs Xbox controllers over USB and Bluetooth with its own drivers.
 
-> **Oaxaca: removed.** Omarchy's manual has a section here, "Moonlight (Game streaming from a PC)": Omarchy preinstalls the Moonlight client, and `omarchy install service sunshine` installs Sunshine, the streaming host, and opens Moonlight's streaming ports for the LAN and Tailscale. Oaxaca has neither; Moonlight and Sunshine (`dev.lizardbyte.app.Sunshine`) can be installed from Flathub with _Install > Flatpak_, without Omarchy's firewall rules.
+Install the [Moonlight client](https://github.com/moonlight-stream/moonlight-qt) by selecting _Install > Gaming > Moonlight_ from the Omarchy menu (`Super + Space`), and you can stream games from a Windows PC running [Sunshine](https://app.lizardbyte.dev/Sunshine/).
+
+If both machines are wired, the stream feels local. Set native resolution, 120Hz, and maximum bitrate, and you can play Windows-only games like Valorant or Call of Duty from your Omarchy desktop.
+
+You can also turn an Omarchy machine into the host by running `omarchy install service sunshine`, which installs Sunshine and opens the Moonlight streaming ports for your LAN and Tailscale.
+
+> **Oaxaca: works differently.** _Install > Gaming > Moonlight_ installs Moonlight's Flatpak (`com.moonlight_stream.Moonlight`) from Flathub. `omarchy install service sunshine` is not in Oaxaca; Sunshine (`dev.lizardbyte.app.Sunshine`) can be installed from Flathub with _Install > Flatpak_, without Omarchy's firewall rules.
 
 ## Battle.net
 
@@ -88,9 +114,9 @@ Install [Lutris](https://lutris.net/) by selecting _Install > Gaming > Lutris_ f
 
 Installation is a little janky and looks like nothing is happening at times — just be patient, it's working in the background.
 
-## Heroic Launcher (Epic Games)
+## Heroic Launcher
 
-Install the [Heroic Launcher](https://heroicgameslauncher.com/) by selecting _Install > Gaming > Heroic (Epic Games)_ from the Omarchy menu (`Super + Space`). Heroic lets you run Epic Games titles, like OddSparks, that don't rely on anti-cheat — plus games from GOG and Amazon Prime Gaming. Sadly, that means no Fortnite and no Rocket League — until Tim Sweeney comes to Linux, this is as close as it gets.
+Install the [Heroic Launcher](https://heroicgameslauncher.com/) by selecting _Install > Gaming > Heroic Launcher_ from the Omarchy menu (`Super + Space`). Heroic is an open-source launcher for games from GOG and Amazon Prime Gaming, and it can run your Epic Games library too.
 
 > **Oaxaca: works differently.** The Heroic installer installs Flathub's `com.heroicgameslauncher.hgl`, published by Heroic's developers and marked verified, instead of Omarchy's own package, and Flatpak keeps Heroic updated. _Remove > Gaming > Heroic (Epic Games)_ deletes Heroic's data and `~/Games/Heroic`, as Omarchy's remover does.
 

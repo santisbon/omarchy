@@ -7,7 +7,7 @@
 # vpl-gpu-rt; universe) and, for GMA-era GPUs from about 2008 to 2017, the older
 # VA-API driver (i965-va-driver, Omarchy's libva-intel-driver; universe).
 
-if INTEL_GPU=$(lspci | grep -iE 'vga|3d|display' | grep -i 'intel'); then
+if omarchy-hw-pci --class 03 8086:* && INTEL_GPU=$(lspci -d 8086: | grep -iE 'vga|3d|display' | grep -i 'intel'); then
   # HD Graphics / Iris / Xe / Arc use intel-media-driver + VPL, as do the newer
   # GPUs that lspci names only "[Intel Graphics]" (non-Arc Panther Lake, Wildcat Lake)
   if [[ ${INTEL_GPU,,} =~ (hd\ graphics|uhd\ graphics|xe|iris|arc|panther\ lake|\[intel\ graphics) ]]; then

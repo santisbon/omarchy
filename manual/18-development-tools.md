@@ -2,13 +2,15 @@
 
 ## Alternative Editors
 
-Omarchy ships with [Neovim](https://neovim.io/) by default, but if you'd like something a bit more mainstream and familiar, you can run the Omarchy Menu (`Super + Space`) and see the options under _Install > Editor_. We have VSCode, Cursor, Zed, Sublime Text, Helix, Vim, and Emacs listed there. If you don't find what you're looking for, checkout _Install > Package_, and see if it isn't in an Arch package (and if not, try _Install > AUR_ to check the AUR).
+Omarchy ships with Plain as the default editor on new installs and [Neovim](https://neovim.io/) preinstalled, but if you'd like something a bit more mainstream and familiar, you can run the Omarchy Menu (`Super + Space`) and see the options under _Install > Editor_. We have VSCode, Grok Build (formerly Cursor), Zed, Sublime Text, Helix, Vim, and Emacs listed there. If you don't find what you're looking for, checkout _Install > Package_, and see if it isn't in an Arch package (and if not, try _Install > AUR_ to check the AUR).
 
-> **Oaxaca: removed.** Cursor, Zed and Helix are not in Oaxaca's _Install > Editor_, and the menu has no _Install > AUR_.
+> **Oaxaca: removed.** Grok Build (formerly Cursor), Zed and Helix are not in Oaxaca's _Install > Editor_, and the menu has no _Install > AUR_.
+
+> **Oaxaca: works differently.** Plain is not in Oaxaca: the default editor is nano, and _Setup > Defaults > Editor_ picks another.
 
 > **Oaxaca: works differently.** Oaxaca's _Install > Editor_ offers VS Code (Microsoft's apt repository), VSCodium (Flathub), Sublime Text (Sublime HQ's apt repository), Vim and Emacs (Ubuntu's archive, Emacs as `emacs-pgtk`). _Install > Package_ searches Ubuntu's archive, and _Install > Snap_ and _Install > Flatpak_ search the Snap Store and Flathub in place of the AUR. _Remove > Editor_ removes VS Code or Sublime Text together with its vendor's apt repository, which _Remove > Package_ would leave behind.
 
-Theme matching is offered for `VSCode`, `Cursor`, `VSCodium`, and `Helix`.
+Theme matching is offered for `VSCode`, `Grok Build`, `VSCodium`, and `Helix`.
 
 > **Oaxaca: works differently.** VSCodium's theme matching follows the Flatpak's settings paths under `~/.var/app/com.vscodium.codium/`. Helix's theme template still themes a Helix installed through _Install > Package_, though the menu no longer offers Helix by name.
 
@@ -33,6 +35,8 @@ To install, say, Ruby, you'd run `mise use -g ruby`, which will both install Rub
 ## Preinstalled CLI tools
 
 Omarchy makes tools such as `gh`, `uv`, and most [coding agents](17-ai.md) available through [mise's lazy installation](https://mise.jdx.dev/dev-tools/shims.html#lazy-tools). The first time you run one, mise installs it. Later runs reuse the installed version; they do not check for an update on every launch.
+
+Cloudflare's `cf` is a pick away under _Install > CLI_, and [coding agents](17-ai.md) under _Install > AI > CLI_; both install through mise for your user.
 
 You can also inspect the defaults or install them ahead of time:
 
@@ -71,7 +75,7 @@ _Remove > Development > Docker Desktop_ removes it with its containers, images a
 
 ## GitHub CLI
 
-[GitHub CLI](https://cli.github.com/) is available as `gh` for working with repositories, issues, and pull requests from the terminal. Run `gh auth login` to install it on first use and authenticate, then `gh repo clone org/repo` to clone a repository. Run `gh --help` to explore its commands.
+[GitHub CLI](https://cli.github.com/) is available as `gh` for working with repositories, issues, and pull requests from the terminal. Run `gh auth login` to install it on first use and authenticate, then `gh repo clone org/repo` to clone a repository. Run `gh --help` to explore its commands. To sign in from the menu instead, _Setup > Git_ opens GitHub's new token page with your computer's name and the right scopes filled in, so you only generate the token and paste it back.
 
 To get `gh` from a package instead, use _Install > Development > GitHub CLI_ in the Omarchy menu: the installer follows [GitHub's instructions for Debian and Ubuntu](https://github.com/cli/cli/blob/trunk/docs/install_linux.md#debian), adding GitHub's apt repository and installing the `gh` package, so `gh` updates with the rest of the system. If you already added GitHub's repository by hand from those instructions, the installer replaces your `github-cli.list` with its own source. Since mise's commands come before system packages on `PATH`, add `gh` to `disable_tools` as [Using your own installation](#using-your-own-installation) shows, or mise's copy still runs. _Remove > Development > GitHub CLI_ removes `gh` and GitHub's repository, and keeps your sign-in in `~/.config/gh`.
 

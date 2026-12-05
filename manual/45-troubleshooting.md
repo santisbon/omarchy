@@ -8,7 +8,7 @@ First try to [rollback your system](47-system-snapshots.md) the version before y
 
 ### Why are some apps so large on my display?
 
-Omarchy assumes a 2x high-resolution display, which requires setting `GDK_SCALE` to 2 in `~/.config/hypr/monitors.lua`. But if you're on a 1x display, you can change `local omarchy_gdk_scale = 2` to 1 (and then restart any app that's oversized). See [the manual on monitors](33-monitors.md).
+Omarchy assumes a 2x high-resolution display, so it sets `GDK_SCALE` to 2 until you choose a scale in the monitor panel. If you're on a 1x display and GTK or X11 apps come out oversized, pick 1x for it in the monitor panel, or add `hl.env("GDK_SCALE", "1")` to `~/.config/hypr/monitors.lua` (and then restart any app that's oversized). See [the manual on monitors](33-monitors.md).
 
 > **Oaxaca: works differently.** In Oaxaca's `~/.config/hypr/monitors.lua` the line is `local oaxaca_gdk_scale = 2`.
 
@@ -38,7 +38,7 @@ On some laptops, Omarchy automatically applies a speaker tuning that corrects th
 
 ### Why can't I login or sudo with my password?
 
-You probably typed it wrong too many times and got locked out. If this is happening on the lock screen, you can hit `CTRL + ALT + F2` to start a new TTY where you can login as root, then run `faillock --reset --user [your-username]`. That'll reset the lockout, and you're good to go.
+You probably typed it wrong ten times and got locked out. The lockout clears on its own after two minutes. If you can't wait, and this is happening on the lock screen, you can hit `CTRL + ALT + F2` to start a new TTY where you can login as root, then run `faillock --reset --user [your-username]`. That'll reset the lockout, and you're good to go.
 
 > **Oaxaca: removed.** Omarchy's faillock lockout is not set up: Ubuntu's PAM stack has no `pam_faillock`, so the lockout and its `faillock --reset` fix do not apply. Oaxaca's installer also sets no root password, so a TTY login as root is not available.
 

@@ -5,13 +5,41 @@
 # omarchy:examples=omarchy pkg add jq ripgrep
 # omarchy:requires-sudo=true
 
+# Hardware leaves queue their packages with OMARCHY_PKG_DEFER=1 while
+# omarchy-apply-hardware runs, so every hardware package goes in one apt run
+# (install/helpers/flush-packages.sh calls this with no arguments to drain it).
+if [[ ${OMARCHY_PKG_DEFER:-} == "1" && -n ${OMARCHY_PKG_QUEUE_FILE:-} ]]; then
+  (( $# == 0 )) && exit 0
+  # Translate now, so the queue holds Ubuntu's names.
+  mapfile -t packages < <(omarchy-pkg-translate --explain "$@")
+  printf '%s\n' "${packages[@]}" >>"$OMARCHY_PKG_QUEUE_FILE" || exit 1
+  exit 0
+fi
+
 # Plugins and themes written for Omarchy ask for Arch Linux's package names, which
 # omarchy-pkg-translate turns into Ubuntu's (the distro's docs/6, choice 86); Ubuntu names
 # pass through unchanged.
-mapfile -t packages < <(omarchy-pkg-translate --explain "$@")
-set -- "${packages[@]}"
+packages=()
+(( $# == 0 )) || mapfile -t packages < <(omarchy-pkg-translate --explain "$@")
 
-if omarchy-pkg-missing "$@"; then
+flushed_queue=0
+if [[ -n ${OMARCHY_PKG_QUEUE_FILE:-} && -s $OMARCHY_PKG_QUEUE_FILE ]]; then
+  flushed_queue=1
+  mapfile -t queued <"$OMARCHY_PKG_QUEUE_FILE"
+  packages+=("${queued[@]}")
+fi
+
+# Drop empty names and duplicates, keeping the order.
+declare -A seen=()
+unique=()
+for pkg in "${packages[@]}"; do
+  [[ -n $pkg && -z ${seen[$pkg]+x} ]] || continue
+  seen[$pkg]=1
+  unique+=("$pkg")
+done
+set -- "${unique[@]}"
+
+if (( $# > 0 )) && omarchy-pkg-missing "$@"; then
   as_root=(); (( EUID == 0 )) || as_root=(sudo)
   # A system with no package lists yet (installed without a network, or by an installer that
   # skipped the update) knows no package to install: apt-get then fails with "Unable to locate
@@ -32,5 +60,9 @@ for pkg in "$@"; do
     exit 1
   fi
 done
+
+if (( flushed_queue )); then
+  : >"$OMARCHY_PKG_QUEUE_FILE" || exit 1
+fi
 
 exit 0

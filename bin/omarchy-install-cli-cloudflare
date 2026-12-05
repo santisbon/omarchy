@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# omarchy:summary=Install Cloudflare's command-line tool, cf, through mise
+# omarchy:examples=omarchy install cli cloudflare
+
+set -euo pipefail
+
+# cf is the npm package of that name, so it needs Node.js, which mise never
+# adds by itself (mise's npm backend page). Omarchy declares both as lazy mise
+# tools, so installing them is enough and leaves the user's config alone; a
+# user who opted out of those declarations selects them instead.
+echo "Installing Cloudflare CLI..."
+if omarchy-mise-default-tools declares npm:cf; then
+  mise install node npm:cf
+else
+  mise where node &>/dev/null || mise use -g node@lts
+  mise use -g npm:cf
+fi

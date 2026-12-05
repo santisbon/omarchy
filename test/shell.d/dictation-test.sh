@@ -46,7 +46,7 @@ fi
 exit "${DICTATION_EXIT:-0}"
 SH
 done
-for command in omarchy-pkg-add omarchy-notification-send hyprctl omarchy-restart-hyprctl omarchy-restart-shell; do
+for command in omarchy-pkg-add omarchy-clipboard-paste-text omarchy-notification-send hyprctl omarchy-restart-hyprctl omarchy-restart-shell; do
   cat > "$test_tmp/bin/$command" <<'SH'
 #!/bin/bash
 printf '%s %s\n' "${0##*/}" "$*" >> "$DICTATION_LOG"
@@ -187,12 +187,23 @@ wait "$reader" || fail "concurrent readers always see a complete selection"
 printf '%s\n' other > "$config"
 pass "selection updates are atomic for concurrent readers"
 
+mkdir -p "$XDG_CONFIG_HOME/omarchy/defaults"
+printf 'XKBLAYOUT=us\n' > "$XDG_CONFIG_HOME/omarchy/keyboard-layouts"
+rm -f "$config"
 lua - <<'LUA' || fail "dictation shortcuts require a selection without limiting backend names"
 local root = os.getenv("ROOT")
+local cfg = os.getenv("XDG_CONFIG_HOME") .. "/omarchy/defaults/dictation"
+package.path = root .. "/?.lua;" .. package.path
 local selected, installed, bindings = nil, true, {}
-io.popen = function(command)
-  assert(command == "omarchy-default-dictation 2>/dev/null")
-  return { read = function() return selected end, close = function() end }
+local function set_selected(value)
+  selected = value
+  if value then
+    local f = assert(io.open(cfg, "w"))
+    f:write(value .. "\n")
+    f:close()
+  else
+    os.remove(cfg)
+  end
 end
 o = {
   cmd_missing = function(command)
@@ -207,7 +218,7 @@ o = {
 }
 dofile(root .. "/default/hypr/bindings/dictation.lua")
 assert(#bindings == 0, "unconfigured dictation leaves application keys available")
-selected = "some-backend"
+set_selected("some-backend")
 dofile(root .. "/default/hypr/bindings/dictation.lua")
 local function binds(keys, command)
   for _, binding in ipairs(bindings) do
@@ -224,6 +235,28 @@ assert(not o.dictation_installed(), "personal dictation keys release their keys 
 LUA
 pass "Alt + Space toggles dictation once a backend is installed"
 
+# Right Alt is never bound for dictation, so it types as AltGr wherever the
+# chosen layout uses it, exactly as on any other system.
+printf 'some-backend\n' > "$config"
+push_to_talk() {
+  printf 'XKBLAYOUT=%s\nXKBVARIANT=%s\n' "$1" "${2:-}" > "$XDG_CONFIG_HOME/omarchy/keyboard-layouts"
+  lua - <<'LUA'
+local root = os.getenv("ROOT")
+package.path = root .. "/?.lua;" .. package.path
+o = {
+  cmd_missing = function() return false end,
+  bind = function() end,
+  bind_hold = function(keys) print(keys) end,
+}
+dofile(root .. "/default/hypr/bindings/dictation.lua")
+LUA
+}
+for layout in us dk us,se; do
+  [[ -z $(push_to_talk "$layout") ]] || fail "Right Alt stays unbound on $layout" "$(push_to_talk "$layout")"
+done
+rm "$XDG_CONFIG_HOME/omarchy/keyboard-layouts"
+pass "Right Alt is left to the keyboard layout on every layout"
+
 # Fresh users have no backend until they install Superwhisper from the menu.
 [[ ! -e $ROOT/config/omarchy/defaults/dictation ]] || fail "fresh users start with no backend"
 pass "fresh users start with no dictation backend"
@@ -235,12 +268,12 @@ package.loaded["default.hypr.paths"] = { config_home = "/config" }
 local selected, available, loaded = "superwhisper", true, {}
 local missing = false
 o = { cmd_missing = function() return missing end }
-local real_open, real_popen, real_dofile = io.open, io.popen, dofile
-io.popen = function(command)
-  assert(command == "omarchy-default-dictation 2>/dev/null")
-  return { read = function() return selected end, close = function() end }
-end
+local real_open, real_dofile = io.open, dofile
 io.open = function(path)
+  if path == "/config/omarchy/defaults/dictation" then
+    if selected then return { read = function() return selected end, close = function() end } end
+    return nil
+  end
   assert(path == "/config/" .. selected .. "/shortcuts.lua")
   if available then return { close = function() end } end
 end
@@ -271,7 +304,7 @@ assert(#loaded == 2, "a backend must not escape the config directory")
 selected = nil
 load_backend()
 assert(#loaded == 2, "no installed backend must leave configuration usable")
-io.open, io.popen, dofile = real_open, real_popen, real_dofile
+io.open, dofile = real_open, real_dofile
 LUA
 pass "desktop integration follows the selected backend without personal Hyprland config"
 
@@ -314,3 +347,4 @@ printf '%s\n' other > "$config"
 omarchy-remove-dictation-superwhisper
 [[ $(cat "$config") == "other" ]] || fail "removing Superwhisper preserves another selected backend"
 pass "Superwhisper removal clears its selection and owned links while preserving user data and other backends"
+

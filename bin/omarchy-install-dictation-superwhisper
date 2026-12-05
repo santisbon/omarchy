@@ -11,6 +11,7 @@ if ! gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarch
   exit 0
 fi
 
+[[ $background == "false" ]] && echo "Installing Superwhisper dictation..."
 omarchy-pkg-add superwhisper-bin
 bash /usr/share/superwhisper/setup-user
 # Existing profiles may still use Right Alt, which conflicts with Omarchy.

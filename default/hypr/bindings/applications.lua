@@ -1,8 +1,10 @@
+local keyboard = require("default.hypr.keyboard")
+
 -- Essential application bindings.
 o.bind("SUPER + RETURN", "Terminal", o.launch_terminal())
 o.bind("SUPER + SHIFT + RETURN", "Browser", { omarchy = "browser" })
-o.bind("SUPER + SHIFT + F", "File manager", { omarchy = "nautilus" })
-o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { omarchy = "nautilus-cwd" })
+o.bind("SUPER + SHIFT + F", "File manager", { omarchy = "files" })
+o.bind("SUPER + ALT + SHIFT + F", "File manager (cwd)", { omarchy = "files-cwd" })
 o.bind("SUPER + SHIFT + B", "Browser", { omarchy = "browser" })
 o.bind("SUPER + SHIFT + ALT + B", "Browser (private)", { omarchy = "browser --private" })
 o.bind("SUPER + SHIFT + N", "Editor", { omarchy = "editor" })
@@ -11,24 +13,16 @@ if o.preinstalled_bindings_enabled() then
   -- Bindings for preinstalled Omarchy applications, TUIs, and web apps.
   o.bind("SUPER + ALT + RETURN", "Tmux", { omarchy = "terminal-tmux" })
   o.bind("SUPER + CTRL + RETURN", "Herdr", { omarchy = "terminal-herdr" })
-  o.bind("SUPER + SHIFT + M", "Music", { omarchy = "spotify" })
   o.bind("SUPER + SHIFT + ALT + M", "Music TUI", { tui = "cliamp", focus = true })
-  o.bind("SUPER + SHIFT + G", "Signal", { omarchy = "signal" })
   o.bind("SUPER + SHIFT + O", "Obsidian", { omarchy = "obsidian" })
-  o.bind("SUPER + SHIFT + SLASH", "Passwords", { omarchy = "1password" })
+  o.bind("SUPER + SHIFT + " .. keyboard.key("SLASH"), "Passwords", { omarchy = "1password" })
   -- GNOME Calculator in place of Omarchy's Omacalc, which has no Ubuntu build.
   o.bind("SUPER + SHIFT + Q", "Calculator", "gnome-calculator")
   o.bind("XF86Calculator", "Calculator", "gnome-calculator")
 
-  o.bind("SUPER + SHIFT + A", "ChatGPT", { webapp = "https://chatgpt.com" })
-  o.bind("SUPER + SHIFT + ALT + A", "Grok", { webapp = "https://grok.com" })
-  o.bind("SUPER + SHIFT + Y", "YouTube", { webapp = "https://youtube.com/" })
-  o.bind("SUPER + SHIFT + ALT + G", "WhatsApp", { webapp = "https://web.whatsapp.com/", focus = true })
-  o.bind( "SUPER + SHIFT + CTRL + G", "Google Messages", { webapp = "https://messages.google.com/web/conversations", focus = true })
-  o.bind("SUPER + SHIFT + P", "Google Photos", { webapp = "https://photos.google.com/", focus = true })
-  o.bind("SUPER + SHIFT + ALT + S", "Google Maps", { webapp = "https://maps.google.com/", focus = true })
-  o.bind("SUPER + SHIFT + X", "X", { webapp = "https://x.com/" })
-  o.bind("SUPER + SHIFT + ALT + X", "X Post", { webapp = "https://x.com/compose/post" })
+  -- Hotkeys for apps and web apps whose services depend on the region
+  -- (docs/regions.md).
+  require("default.hypr.require_optional").module("default.hypr.bindings.regions." .. o.region())
 end
 
 -- Thunderbird, from Install > Service (the Snap Store), on the key HEY's email binding used:

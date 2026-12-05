@@ -50,7 +50,7 @@ You can start Grok using `Super + Shift + Alt + A`.
 
 [WhatsApp](https://www.whatsapp.com/) is one of the most popular messaging services in the world, and the web version is a great option for Linux.
 
-You can start WhatsApp using `Super + Shift + Alt + G`.
+You can start WhatsApp using `Super + Shift + Alt + G`. It opens with Omarchy's WhatsApp Slim extension, which makes it follow your theme and collapses the chat list when the window is narrow.
 
 ## Google apps
 
@@ -71,6 +71,12 @@ You can start X using `Super + Shift + X` and go straight to writing a new post 
 [YouTube](https://youtube.com/) is the most popular video platform in the world.
 
 You can start YouTube using `Super + Shift + Y`.
+
+## Netflix
+
+[Netflix](https://www.netflix.com/) is included as a web app on new installs.
+
+You start Netflix using the application launcher (`Super + Space`).
 
 ## Zoom
 

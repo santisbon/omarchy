@@ -5,6 +5,7 @@
 
 set -e
 
+echo "Removing Lutris..."
 omarchy-pkg-drop lutris wine wine32:i386 wine64 winetricks python3-protobuf
 
 rm -rf \

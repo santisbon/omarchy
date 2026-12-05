@@ -290,16 +290,19 @@ grep -Fq "Choose default agent with" "$test_tmp/no-agent-output" ||
 [[ ! -s $launch_log ]] || fail "agent launcher starts nothing without a default"
 pass "agent launcher refuses to launch without a default"
 
-# The keybinding uses --pick, where an error on stderr nobody sees would make
-# the keypress look broken. It offers the choice instead.
+# --pick is for callers with nowhere to show an error, where stderr nobody sees
+# would make them look broken. It opens the agents panel to set one up instead.
 : >"$launch_log"
-: >"$menu_log"
-omarchy-agent --pick
-mapfile -d '' -t menu_args <"$menu_log"
-[[ ${menu_args[*]} == "summon setup.default.agent" ]] ||
-  fail "--pick opens the agent defaults menu when none is set"
+printf '#!/bin/bash
+printf "%%s" "$*" >"$OMARCHY_TEST_SHELL_LOG"
+' >"$mock_bin/omarchy-shell"
+chmod +x "$mock_bin/omarchy-shell"
+OMARCHY_TEST_SHELL_LOG="$test_tmp/shell" omarchy-agent --pick
+rm "$mock_bin/omarchy-shell"
+[[ $(<"$test_tmp/shell") == "omarchy.agents open" ]] ||
+  fail "--pick opens the agents panel when none is set" "$(<"$test_tmp/shell")"
 [[ ! -s $launch_log ]] || fail "--pick starts nothing when no agent is set"
-pass "--pick opens the agent defaults menu when none is set"
+pass "--pick opens the agents panel when none is set"
 
 source "$ROOT/default/bash/aliases"
 [[ $(alias a) == "alias a='omarchy-agent --inline'" ]] ||
@@ -686,6 +689,8 @@ assert_launched() {
   # Every agent window launches under the same app-id, whichever agent is
   # default, so window rules and themes see one class for all of them.
   local expected=(--app-id=org.omarchy.agent "$@")
+  # Antigravity sets no window title of its own, so the launcher names it.
+  [[ $agent == "agy" ]] && expected=(--app-id=org.omarchy.agent "--title=◆ Antigravity" "$@")
 
   mapfile -d '' -t actual <"$launch_log"
 

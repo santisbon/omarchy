@@ -36,13 +36,13 @@ o.window("me.jtheoof.swappy", { center = true })
 -- window class is its application ID, org.gnome.Calculator.
 o.window("org.gnome.Calculator", { float = true })
 
--- Fullscreen screensaver.
-o.window("org.omarchy.screensaver", { fullscreen = true })
-o.window("org.omarchy.screensaver", { float = true })
-o.window("org.omarchy.screensaver", { animation = "slide" })
--- The launcher picks each screensaver's workspace. A terminal mapped again as it closes lands out of sight instead,
--- where its fullscreen rule cannot take fullscreen from a window.
-o.window("org.omarchy.screensaver", { workspace = "special:screensaver silent" })
+-- Files' Space preview floats over the file manager, at the size it picks
+-- to fit the screen.
+o.window("folio-preview", { float = true })
+
+-- Files is the file chooser other apps get through the portal (see
+-- hyprland-portals.conf), and its dialogs float as the GTK ones did.
+o.window("folio-chooser", { tag = "+floating-window" })
 
 -- Popped window rounding.
 o.window({ tag = "pop" }, { rounding = 8 })

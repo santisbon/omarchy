@@ -146,7 +146,8 @@ trap 'rm -rf "$tmpdir"' EXIT
 # its conditional ones, so the check covers the largest set a user can get.
 home="$tmpdir/home"
 stub_bin="$tmpdir/bin"
-mkdir -p "$home" "$stub_bin"
+mkdir -p "$home/.config/omarchy/defaults" "$stub_bin"
+printf 'superwhisper\n' > "$home/.config/omarchy/defaults/dictation"
 cat > "$stub_bin/omarchy-default-dictation" <<'SH'
 #!/bin/bash
 echo superwhisper
@@ -159,7 +160,7 @@ bindings=$(PATH="$stub_bin:$PATH" list_bindings "$home")
 [[ -n $bindings ]] || fail "default bindings load for the conflict check"
 
 grep -Fq $'SUPER + RETURN\tTerminal' <<<"$bindings" || fail "conflict check sees the essential bindings"
-grep -Fq $'SUPER + SHIFT + A\tChatGPT' <<<"$bindings" || fail "conflict check sees the preinstalled bindings"
+grep -Fq $'SUPER + SHIFT + ALT + A\tGrok' <<<"$bindings" || fail "conflict check sees the preinstalled bindings"
 grep -Fq $'ALT + SPACE\tToggle dictation' <<<"$bindings" || fail "conflict check sees the Voxtype bindings"
 grep -Fq $'SUPER + SHIFT + S\tScreenshot' <<<"$bindings" || fail "Super + Shift + S takes a screenshot" "$bindings"
 grep -Fq $'SUPER + SHIFT + ALT + S\tGoogle Maps' <<<"$bindings" || fail "Super + Shift + Alt + S opens Google Maps" "$bindings"

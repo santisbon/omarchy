@@ -1,6 +1,6 @@
 # System sleep
 
-Omarchy enables suspend and hibernation by default, but if you're having issues with either on your machine, you can toggle them off.
+Omarchy enables suspend by default, and hibernation once it's set up, but if you're having issues with either on your machine, you can toggle them off.
 
 > **Oaxaca: removed.** Oaxaca enables suspend only. Hibernation is out of the distro's first release in every configuration, for scope: it needs swap sized to RAM on the encrypted disk, resume wiring in Ubuntu's initramfs, and a port of Omarchy's scripts away from Limine, btrfs and mkinitcpio; with Secure Boot on, the kernel's lockdown also blocks hibernation.
 
@@ -20,7 +20,7 @@ You toggle suspend by running `omarchy toggle suspend` from the terminal. That j
 
 ### Toggle hibernation
 
-You set up hibernation by running `omarchy hibernation setup` from the terminal. Hibernation creates a /swap subvolume on your boot drive the size of your physical RAM allocation, so make sure you have plenty of room to spare. On a 32GB machine, you'll always need 32GB+ free for this volume. Hibernation also requires the default Limine bootloader.
+You set up hibernation by running `omarchy hibernation setup` from the terminal (it isn't available on Apple Silicon Macs). Hibernation creates a /swap subvolume on your boot drive the size of your physical RAM allocation, so make sure you have plenty of room to spare. On a 32GB machine, you'll always need 32GB+ free for this volume. Hibernation also requires the default Limine bootloader.
 
 When set up, you'll see the hibernate option under _System_ (or `Super + Esc`), and then you can see if it works consistently on your system. If not, you can remove it again by running `omarchy hibernation remove`.
 

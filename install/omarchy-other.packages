@@ -1,81 +1,56 @@
-# Packages installed outside of install/packages.sh or optional packages
-# Utilized by ISO builder to ensure package availability in the ISO
+# Hardware-specific and optional packages that install/hardware/*.sh and the menu's
+# hardware installers add on matching machines, in Ubuntu 26.10 (stonking) names.
+# Omarchy's ISO builder reads its copy of this file to build an offline mirror; this
+# distro's image build does not read it, so the list records what the scripts install.
+# Packages the distro's own apt repository builds are marked so.
 
-autoconf-archive
-asusctl
-base
-base-devel
-broadcom-wl-dkms
-btrfs-progs
-dkms
-egl-wayland
-gst-plugin-pipewire
-gtk4-layer-shell
-libpulse
-intel-ipu7-camera
+# GPU drivers and hardware video acceleration
+intel-media-va-driver-non-free
+libvpl2
+libmfx-gen1.2
+i965-va-driver
+# AMD GPU tools for btop and local models (install/hardware/amd/rocm.sh)
+rocminfo
+amd-smi
+rocm-smi
+# NVIDIA GPUs in containers, for local models
+nvidia-container-toolkit
+
+# Intel power, thermal, audio DSP, and MIPI camera
 intel-lpmd
-intel-media-driver
-libva-intel-driver
-libva-nvidia-driver
-limine
-limine-mkinitcpio-hook
-limine-snapper-sync
-linux-firmware
-linux-omarchy
-linux-omarchy-headers
-macbook12-spi-driver-dkms
-nvidia-580xx-dkms
-nvidia-dkms
-nvidia-open-dkms
-nvidia-580xx-utils
-nvidia-utils
-lib32-nvidia-580xx-utils
-lib32-nvidia-utils
-pipewire
-pipewire-alsa
-pipewire-jack
-pipewire-libcamera
-pipewire-pulse
-qt6-wayland
-snapper
-sof-firmware
 thermald
-webp-pixbuf-loader
-yay-debug
-tuxedo-drivers-nocompatcheck-dkms
-zram-generator
+firmware-sof-signed
+libcamera0.7
+libcamera-ipa
+gstreamer1.0-libcamera
+libspa-0.2-libcamera
 
-# Intel encoding processing
-libvpl
-vpl-gpu-rt
-
-# Vulkan drivers (auto-detected by hardware)
-vulkan-intel
-vulkan-radeon
-vulkan-asahi
-
-# Surface laptop support packages
-linux-firmware-marvell
-
-# Dell laptop support packages
-dell-xps-touchpad-haptics
-
-# ASUS laptop support packages
-
-# Speaker tunings (LV2 limiter every tuning ends in)
+# Audio and camera plumbing (installed when hardware needs them)
 lsp-plugins-lv2
-
-# T2 MacBook support packages
-apple-bcm-firmware-fetcher
-apple-t2-audio-config
-linux-t2
-linux-t2-headers
-t2fanrd
-
-# Framework 16
-qmk-hid
-
-# Elgato Cam Link 4K virtual camera
-v4l2loopback-dkms
+pipewire-libcamera
+# Virtual camera: Ubuntu's signed v4l2loopback module for its own kernel, no DKMS
+linux-modules-v4l2loopback-generic
 v4l2loopback-utils
 v4l2-relayd
+
+# Wireless
+firmware-b43-installer
+# DKMS, installed only while Secure Boot is off (the distro's policy exception)
+broadcom-sta-dkms
+
+# ASUS ROG (the distro's apt repository)
+asusctl
+
+# Dell XPS (the distro's apt repository)
+dell-xps-touchpad-haptics
+
+# Framework 16 (the distro's apt repository)
+qmk-hid
+
+# Razer keyboard lighting: DKMS, installed only while Secure Boot is off
+openrazer-driver-dkms
+openrazer-daemon
+
+# Apple Intel Macs: FaceTime HD camera, DKMS (the distro's apt repository), installed only
+# while Secure Boot is off
+facetimehd-dkms

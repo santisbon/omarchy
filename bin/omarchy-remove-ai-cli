@@ -1,0 +1,28 @@
+#!/bin/bash
+
+# omarchy:summary=Remove a coding agent's CLI
+# omarchy:args=<agent>
+# omarchy:examples=omarchy remove ai cli codex
+
+# Sign-ins, history and settings in the agent's own folders (~/.claude,
+# ~/.codex, ...) stay, so installing it again picks up where it left off.
+
+set -euo pipefail
+
+agent=${1:-}
+tool=$(omarchy-install-ai-cli --tool "$agent") || exit 1
+
+echo "Removing $agent..."
+# A tool this user selected is dropped from their global mise config; one
+# Omarchy declares stays declared, so only its installed versions go.
+mise unuse -g "$tool" >/dev/null 2>&1 || true
+mise uninstall --all "$tool" >/dev/null 2>&1 || true
+rm -f "$HOME/.local/share/applications/omarchy-agent-$agent.desktop"
+omarchy-agent-account-dispatch "$agent"
+
+# A default agent that's gone would leave the AI hotkey with nothing to open,
+# so it asks for a new one instead.
+agent_file="$HOME/.config/omarchy/defaults/agent"
+if [[ -f $agent_file ]] && grep -qx "$agent" "$agent_file"; then
+  rm -f "$agent_file"
+fi

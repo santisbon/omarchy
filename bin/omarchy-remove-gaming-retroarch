@@ -5,6 +5,7 @@
 
 set -e
 
+echo "Removing RetroArch..."
 omarchy-pkg-drop \
   retroarch retroarch-assets libretro-core-info \
   libretro-beetle-pce-fast libretro-beetle-psx libretro-beetle-vb libretro-beetle-wswan \

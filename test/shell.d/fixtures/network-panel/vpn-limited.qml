@@ -48,7 +48,12 @@ ShellRoot {
     command: ["sh", "-c", "printf 'GENERAL.TYPE:wifi\\nGENERAL.IP4-CONNECTIVITY:3 (limited)\\n' >\"$NETWORK_TEST_DEVICES\"; : >\"$NETWORK_TEST_EVENT\""]
   }
 
-  Component.onCompleted: NetworkMock.connectivity = NetworkConnectivity.Limited
+  // The panel waits out a passing Limited state (its limitedSettle timer) before
+  // reporting it; this device stays limited, so the wait is skipped here.
+  Component.onCompleted: {
+    NetworkMock.connectivity = NetworkConnectivity.Limited
+    Qt.callLater(function() { panel.testLimitedSettle.triggered() })
+  }
 
   Timer {
     interval: 1500

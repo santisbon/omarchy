@@ -1,0 +1,12 @@
+#!/bin/bash
+
+# omarchy:summary=Remove Cloudflare's command-line tool, cf
+# omarchy:examples=omarchy remove cli cloudflare
+
+set -euo pipefail
+
+echo "Removing Cloudflare CLI..."
+# Selected by this user, it leaves their global mise config; declared by
+# Omarchy, it stays declared and only its installed versions go.
+mise unuse -g npm:cf >/dev/null 2>&1 || true
+mise uninstall --all npm:cf >/dev/null 2>&1 || true

@@ -1,5 +1,6 @@
 # Give commands run over SSH (ssh host cmd) the user-level tool paths: mise's shims and
-# ~/.local/bin, so tools installed through mise (herdr, cliamp, editors, agent CLIs) are found.
+# ~/.local/bin, so tools installed through mise (herdr, cliamp, editors, agent CLIs) are found,
+# behind the subscription-account dispatchers so `ssh host codex` runs as the selected account.
 #
 # Such a command runs without a login shell and without an interactive one: sshd starts
 # "bash -c cmd", Ubuntu's ~/.bashrc returns before anything when the shell is not interactive,
@@ -21,7 +22,7 @@ if ! grep -qE '^PATH[[:space:]]' "$conf"; then
   cat >>"$conf" <<'EOF'
 
 # Omarchy: give SSH commands and other non-shell logins the user-level tool paths
-PATH DEFAULT=${PATH}:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin
+PATH DEFAULT=${PATH}:@{HOME}/.local/state/omarchy/agent-accounts/bin:@{HOME}/.local/share/mise/shims:@{HOME}/.local/bin
 EOF
 fi
 

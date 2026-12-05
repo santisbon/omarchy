@@ -12,13 +12,13 @@ omarchy-pkg-add flatpak
 
 # NVIDIA's installer is a self-extracting script that adds the Flathub remote
 # and installs com.nvidia.geforcenow. HEAD 200 on 2026-10-10.
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-cd "$tmp"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
 
-curl -LO https://international.download.nvidia.com/GFNLinux/GeForceNOWSetup.bin
-chmod +x GeForceNOWSetup.bin
-./GeForceNOWSetup.bin
+installer="$work/GeForceNOWSetup.bin"
+curl -fsSL --retry 3 https://international.download.nvidia.com/GFNLinux/GeForceNOWSetup.bin -o "$installer"
+chmod +x "$installer"
+"$installer"
 omarchy-launcher-rescan
 
 # Ensure a separate browser process not started by GFN is available.

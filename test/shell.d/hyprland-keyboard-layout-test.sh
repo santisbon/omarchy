@@ -59,6 +59,8 @@ hl = {
     local input = config.input
     print(("[%s] [%s] [%s]"):format(input.kb_layout, input.kb_variant, input.kb_options))
   end,
+  get_config = function() end,
+  on = function() end,
 }
 
 o = { window = function() end }
@@ -137,6 +139,17 @@ assert_input "the installer's switching key replaces Left Alt + Right Alt" "[us,
 XKBOPTIONS=grp:alt_shift_toggle
 '
 
+# kmscon draws the first-boot owner setup after a factory reset; its list of
+# layouts that need US in front has to match the desktop's.
+input_lua="$ROOT/default/hypr/input.lua"
+kmscon_sh="$ROOT/install/provisioning/kmscon.sh"
+lua_layouts=$(sed -n '/^local non_latin_layouts =/,+1p' "$input_lua" | grep -o '"[^"]*"' | tr -d '"' | tr ' ' '\n' | grep '^[a-z]\+$' | sort)
+kmscon_layouts=$(sed -n '/^omarchy_keymap_xkb() {/,/^}/p' "$kmscon_sh" | awk -F')' '/ \| ua\)$/ { gsub(/[[:space:]|]+/, "\n", $1); print $1 }' | grep '^[a-z]\+$' | sort)
+[[ -n $lua_layouts ]] || fail "non-latin layout list is readable from input.lua"
+[[ $lua_layouts == "$kmscon_layouts" ]] ||
+  fail "kmscon non-latin layout list stays in sync" "$(diff <(echo "$lua_layouts") <(echo "$kmscon_layouts"))"
+pass "kmscon non-latin layout list stays in sync with the desktop's"
+
 TEST_INPUT_PREFERENCE=$'INPUT_METHOD=hangul\n XKB_LAYOUT="kr" # desktop only\n' assert_input "Korean selection overrides its installer US layout" "[kr] [] [$base_options]" $'XKBLAYOUT=us\n'
 TEST_INPUT_PREFERENCE=$'INPUT_METHOD=hangul\nXKB_LAYOUT=kr:kr104\n' assert_input "Korean Right Alt selection maps 한/영 and 한자 to Right Alt and Right Ctrl" "[kr] [kr104] [$base_options]" $'XKBLAYOUT=us\n'
 TEST_INPUT_PREFERENCE=$'INPUT_METHOD=none\nXKB_LAYOUT=la\n' assert_input "Lao selection gets Lao behind US on the desktop" "[us,la] [,] [$toggle_options]" $'XKBLAYOUT=us\n'
@@ -148,3 +161,33 @@ TEST_KEYBOARD_SELECTION=$'XKBLAYOUT=us,fr\nXKBVARIANT=intl,\n' assert_input "men
 TEST_KEYBOARD_SELECTION=$'XKBLAYOUT=us,fr\nXKBVARIANT=intl,\n' assert_input "menu selections keep the installer's options" "[us,fr] [intl,] [ctrl:nocaps]" $'XKBLAYOUT=jp\nXKBOPTIONS=ctrl:nocaps\n'
 
 TEST_KEYBOARD_SELECTION=$'XKBLAYOUT=us,ru\nXKBVARIANT=,phonetic\n' assert_input "saved non-Latin selections retain the layout shortcut" "[us,ru] [,phonetic] [$toggle_options]" $'XKBLAYOUT=us\n'
+assert_input "Serbian Latin stays native on the desktop without a forced US prefix" "[rs] [latin] [$base_options]" $'XKBLAYOUT=rs\nXKBVARIANT=latin\n'
+assert_input "Serbian Latin Unicode still gets US first because Q/W/X are replaced" "[us,rs] [,latinunicode] [$toggle_options]" $'XKBLAYOUT=rs\nXKBVARIANT=latinunicode\n'
+assert_input "existing US + Serbian Latin keeps the desktop toggle shortcut" "[us,rs] [,latin] [$toggle_options]" $'XKBLAYOUT=us,rs\nXKBVARIANT=,latin\n'
+assert_input "Serbian Latin + US keeps the desktop toggle shortcut" "[rs,us] [latin,] [$toggle_options]" $'XKBLAYOUT=rs,us\nXKBVARIANT=latin,\n'
+assert_input "Serbian Cyrillic gets US first and a layout toggle on the desktop" "[us,rs] [,] [$toggle_options]" $'XKBLAYOUT=rs\n'
+
+altgr_calls=$(OMARCHY_PATH="$ROOT" lua - <<'LUA'
+package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+local real_open = io.open
+io.open = function(path, mode)
+  if path:match("/omarchy/keyboard%-layouts$") then
+    local f = io.tmpfile(); f:write("XKBLAYOUT=de,de\nXKBVARIANT=nodeadkeys,nodeadkeys\n"); f:seek("set"); return f
+  elseif path:match("/fcitx5/profile$") then
+    local f = io.tmpfile(); f:write("[Groups/0/Items/0]\nName=keyboard-de-nodeadkeys\n"); f:seek("set"); return f
+  end
+  return real_open(path, mode)
+end
+local seen_cmd
+io.popen = function(cmd)
+  seen_cmd = cmd
+  return { read = function() return "key <RALT> { [ ISO_Level3_Shift ] };" end, close = function() end }
+end
+local keyboard = require("default.hypr.keyboard")
+assert(keyboard.altgr(), "AltGr layout is detected")
+local _, count = seen_cmd:gsub("xkbcli compile%-keymap", "")
+print(count)
+LUA
+)
+[[ $altgr_calls == "1" ]] || fail "keyboard.altgr deduplicates identical layouts across Hyprland and Fcitx" "got $altgr_calls calls"
+pass "keyboard.altgr deduplicates identical layouts across Hyprland and Fcitx"

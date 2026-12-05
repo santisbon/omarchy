@@ -69,10 +69,15 @@ esac
 SH
 chmod +x "$stub_bin/git"
 
+# Most cases describe a system that has been through omarchy update once.
+mkdir -p "$test_tmp/home/.local/state/omarchy/done"
+touch "$test_tmp/home/.local/state/omarchy/done/first-update"
+
 run_checker() {
   OMARCHY_PATH="${TEST_OMARCHY_PATH:-/usr/share/omarchy}" \
+    HOME="${TEST_HOME:-$test_tmp/home}" \
     TEST_GIT_LOG="$git_log" \
-    PATH="$stub_bin:$PATH" \
+    PATH="$stub_bin:$ROOT/bin:$PATH" \
     "$ROOT/bin/omarchy-update-available"
 }
 

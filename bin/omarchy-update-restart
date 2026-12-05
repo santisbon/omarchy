@@ -12,7 +12,7 @@ esac
 echo
 confirm_reboot() {
   if [[ ${OMARCHY_UPDATE_UNATTENDED:-0} == "1" ]]; then
-    echo "$1 Run omarchy-system reboot when ready."
+    echo "$(omarchy-i18n update.rebootLater "$1" "omarchy-system reboot")"
   elif gum confirm --affirmative "$(omarchy-i18n common.yes)" --negative "$(omarchy-i18n common.no)" "$1"; then
     omarchy-system reboot
     exit 0
@@ -41,8 +41,15 @@ if [[ $mode != "--services-only" ]]; then
     confirm_reboot "$(omarchy-i18n update.rebootRequired)"
   fi
 
-  running_hyprland=$(readlink /proc/$(pgrep -x Hyprland)/exe 2>/dev/null)
-  if [[ $running_hyprland == *"(deleted)"* ]]; then
+  hyprland_updated=false
+  while IFS= read -r hyprland_pid; do
+    [[ -n $hyprland_pid ]] || continue
+    if [[ $(readlink "/proc/$hyprland_pid/exe" 2>/dev/null) == *"(deleted)"* ]]; then
+      hyprland_updated=true
+      break
+    fi
+  done < <(pgrep -x Hyprland 2>/dev/null)
+  if [[ $hyprland_updated == "true" ]]; then
     confirm_reboot "$(omarchy-i18n update.hyprlandReboot)"
   fi
 fi
@@ -52,7 +59,7 @@ if [[ $mode != "--reboot-only" ]]; then
     if [[ -f $file ]]; then
       filename=$(basename "$file")
       service=$(echo "$filename" | sed 's/restart-\(.*\)-required/\1/')
-      echo "Restarting $service"
+      echo "$(omarchy-i18n update.restartingService "$service")"
       omarchy-state clear "$filename"
       omarchy-restart-"$service"
     fi
@@ -70,6 +77,6 @@ if [[ $mode != "--reboot-only" ]]; then
   # prints its reason: the next update or login gets a fresh shell anyway. The
   # reload message waits for the restart, which it used to precede even when the
   # restart failed (2026-10-17).
-  echo -e "\e[32m\nRestarting shell\e[0m"
-  omarchy-restart-shell && echo "All plugins have been reloaded" || true
+  echo -e "\e[32m\n$(omarchy-i18n update.restartingShell)\e[0m"
+  omarchy-restart-shell && echo "$(omarchy-i18n update.pluginsReloaded)" || true
 fi

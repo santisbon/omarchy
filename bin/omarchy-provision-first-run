@@ -104,8 +104,12 @@ run_first_run_step "set GNOME theme" \
   bash "$OMARCHY_PATH/install/user/first-run/gnome-theme.sh"
 run_first_run_step "set GTK primary paste" \
   bash "$OMARCHY_PATH/install/user/first-run/gtk-primary-paste.sh"
+run_first_run_step "hide GTK window buttons" \
+  bash "$OMARCHY_PATH/install/user/first-run/gtk-window-buttons.sh"
 run_first_run_step "apply speaker tuning" \
   bash "$OMARCHY_PATH/install/user/first-run/audio-tuning.sh"
+run_first_run_step "apply camera tuning" \
+  bash "$OMARCHY_PATH/install/user/first-run/camera-tuning.sh"
 
 omarchy-notification-wait || log_first_run "Timed out waiting for notification service; continuing"
 # Each send returns only once the server has taken the toast, so sending in
@@ -113,10 +117,8 @@ omarchy-notification-wait || log_first_run "Timed out waiting for notification s
 if (( ! live_session )); then
   run_first_run_step "show welcome notification" \
     bash "$OMARCHY_PATH/install/user/first-run/welcome.sh"
-  run_first_run_step "show git setup notification" \
-    bash "$OMARCHY_PATH/install/user/first-run/git.sh"
 fi
-run_first_run_step "schedule Wi-Fi, agent, fingerprint and update notifications" \
+run_first_run_step "schedule Wi-Fi, agent and fingerprint notifications" \
   bash "$OMARCHY_PATH/install/user/first-run/wifi.sh"
 
 if (( first_run_failed == 0 )); then

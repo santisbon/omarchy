@@ -10,6 +10,7 @@ set -e
 # Heroic's developers and verified (checked 2026-10-16). The Flatpak runtime brings its own
 # 32-bit graphics libraries, so Omarchy's 32-bit GPU step is not needed.
 echo "Installing Heroic Games Launcher..."
-omarchy-pkg-add flatpak
+# steam-devices (multiverse) holds the udev rules that let a Flatpak read game controllers.
+omarchy-pkg-add flatpak steam-devices
 omarchy-pkg-flatpak-add com.heroicgameslauncher.hgl
 setsid uwsm-app -- flatpak run com.heroicgameslauncher.hgl >/dev/null 2>&1 &

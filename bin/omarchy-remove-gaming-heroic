@@ -5,6 +5,7 @@
 
 set -e
 
+echo "Removing Heroic Games Launcher..."
 # As Omarchy's remover does: the app, its settings and cache (~/.var/app/<id> for the Flatpak),
 # and the games it installed in ~/Games/Heroic.
 omarchy-pkg-flatpak-drop com.heroicgameslauncher.hgl

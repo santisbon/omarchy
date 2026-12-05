@@ -22,10 +22,11 @@ Common commands:
   omarchy theme set <name>    Apply a theme
   omarchy font list           List available fonts
   omarchy screenshot          Take a screenshot
-  omarchy debug               Print debugging information
+  omarchy-debug               Print debugging information
 
 Groups:
   agent          AI coding agents, their usage, and subscription accounts
+  ascii          Text drawn as ASCII art
   audio          Audio input and output controls
   bar            Omarchy shell bar layout and settings
   battery        Battery status helpers
@@ -38,9 +39,10 @@ Groups:
   clipboard      Clipboard helpers
   cmd            Command and shortcut helpers
   config         System configuration helpers
-  debug          Diagnostics and support logs
   ...
 ```
+
+For diagnostics, run `omarchy-debug --no-sudo --print` directly. It prints diagnostics and writes `/tmp/omarchy-debug.log` without prompting for sudo, including on package installs where `omarchy debug` can fail with "Unknown Omarchy command".
 
 > **Oaxaca: works differently.** `oaxaca update` updates the system with apt (`apt-get update` and `full-upgrade`) instead of pacman and the AUR, and the `pkg` group's commands install from Ubuntu's archive, the Snap Store and Flathub. The listing still names the `channel` and `hibernation` groups, but Oaxaca has no commands in either one, so `oaxaca channel` and `oaxaca hibernation` report an unknown command: Oaxaca has no release channels, and hibernation is not in its first release.
 
@@ -52,7 +54,7 @@ And you can dive deeper on every group:
 ~ ❯ omarchy capture
 Capture commands — Screenshots and screen recording:
   omarchy capture qr                                                                                                                                                                                                       Decode a QR code from a screenshot region
-  omarchy capture screenrecording [--fullscreen] [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--webcam-size=<small|medium|large>] [--resolution=<size>] [--stop-recording]  Start or stop screen recording
+  omarchy capture screenrecording [--fullscreen] [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--webcam-size=<small|medium|large>] [--resolution=<size>] [--stop-recording] [--status]  Start or stop screen recording
   omarchy capture screenrecording with webcam                                                                                                                                                                              Pick a webcam and start a screen recording with it
   omarchy capture screenshot [smart|region|windows|fullscreen|scroll] [copy|save]                                                                                                                                          Take a screenshot
   omarchy capture text                                                                                                                                                                                                     Extract text from a screenshot region with OCR

@@ -90,6 +90,18 @@ if [[ ${LOCK_SETUP_UNKNOWN:-0} != "1" ]]; then
 fi
 STUB
 chmod +x "$scratch/bin/omarchy-apply-lock"
+# Without --terminal the command reaches for the desktop: the running shell,
+# then a floating terminal. Neither is ever the real one here.
+cat > "$scratch/bin/omarchy-shell" <<'STUB'
+#!/bin/bash
+echo "shell $*" >> "$CALL_LOG"
+echo "${SHELL_ANSWER:-unknown}"
+STUB
+cat > "$scratch/bin/omarchy-launch-floating-terminal-with-presentation" <<'STUB'
+#!/bin/bash
+echo "terminal $*" >> "$CALL_LOG"
+STUB
+chmod +x "$scratch/bin/omarchy-shell" "$scratch/bin/omarchy-launch-floating-terminal-with-presentation"
 
 export TEST_LOCK_PAM="$scratch/omarchy-lock-fingerprint"
 setup_script="$scratch/omarchy-setup-security-fingerprint"
@@ -98,7 +110,7 @@ chmod +x "$setup_script"
 
 run_setup() {
   : > "$CALL_LOG"
-  OMARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1
+  OMARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1
 }
 
 # For the cases that read what setup printed where it must stop: enrollment
@@ -165,14 +177,14 @@ pass "missing hardware performs no operations"
 # Successful setup must reuse the same lock/recovery installer as updates.
 : > "$CALL_LOG"
 OMARCHY_PATH="$scratch" ENROLL_STATUS=0 VERIFY_STATUS=0 \
-  "$setup_script" > "$scratch/output" 2>&1 || fail "successful enrollment configures authentication"
+  "$setup_script" --terminal > "$scratch/output" 2>&1 || fail "successful enrollment configures authentication"
 [[ $(grep -E '^(enroll|verify|apply-lock)$' "$CALL_LOG") == $'enroll\nverify\napply-lock' ]] ||
   fail "setup configures lock recovery once, after enrollment and verification"
 pass "setup reuses apply-lock after enrollment and verification"
 
 rm -f "$TEST_LOCK_PAM"
 if OMARCHY_PATH="$scratch" ENROLL_STATUS=0 VERIFY_STATUS=0 LOCK_SETUP_UNKNOWN=1 \
-  "$setup_script" > "$scratch/output" 2>&1; then
+  "$setup_script" --terminal > "$scratch/output" 2>&1; then
   fail "an inconclusive lock installer cannot report successful lock setup"
 fi
 grep -q 'lock-screen configuration could not be confirmed' "$scratch/output" || fail "inconclusive setup explains how to retry"
@@ -209,7 +221,7 @@ pass "each scan type gets its own instruction, and an unnamed one is told to tou
 check_verify_prompt() {
   : > "$CALL_LOG"
   SCAN_TYPE=$1 ENROLL_STATUS=0 VERIFY_STATUS=1 \
-    OMARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1 || true
+    OMARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1 || true
   grep -qF "Now let's verify that it's working correctly. $2" "$scratch/output" ||
     fail "a ${1:-unnamed} sensor is asked to verify with: $2" "$(cat "$scratch/output")"
 }
@@ -240,7 +252,7 @@ pass "enrollment results read as instructions, and a failed enrollment still fai
 # success path's order is checked above.
 : > "$CALL_LOG"
 if SCAN_TYPE=press ENROLL_STATUS=0 VERIFY_STATUS=1 \
-  OMARCHY_PATH="$scratch" "$setup_script" > "$scratch/output" 2>&1; then
+  OMARCHY_PATH="$scratch" "$setup_script" --terminal > "$scratch/output" 2>&1; then
   fail "a failed verify fails setup" "$(cat "$scratch/output")"
 fi
 grep -qx verify "$CALL_LOG" && ! grep -Eq '^(pam |apply-lock$|Unexpected privileged call)' "$CALL_LOG" ||
@@ -298,3 +310,4 @@ pass "a failed sudo stops setup with a reason, before enrolling"
   'Verify result: verify-unknown-error (done)' | verify_progress "Swipe it again.") == $'  Too fast. Swipe it again.\n  That one didn\'t read. Swipe it again.\n  ✗ The check stopped (verify-unknown-error).' ]] ||
   fail "any verify result that isn't done is a retry"
 pass "every retry keeps the step going, and only a finished failure says it stopped"
+
