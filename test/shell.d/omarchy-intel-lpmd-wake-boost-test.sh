@@ -44,10 +44,15 @@ chmod +x "$mock_bin/systemd-run"
 
 hook="$ROOT/default/systemd/system-sleep/omarchy-intel-lpmd-wake-boost"
 
+# A Lunar Lake CPU (model 189), one of the models the hook acts on.
+cpuinfo="$test_tmp/cpuinfo"
+printf 'model\t\t: 189\n' >"$cpuinfo"
+
 run_hook() {
   : >"$calls"
   PATH="$mock_bin:$PATH" \
     OMARCHY_LPMD_CONTROL="$1" \
+    OMARCHY_CPUINFO="${CPUINFO:-$cpuinfo}" \
     LPMD_ACTIVE="$2" \
     POWER_PROFILE="${3-balanced}" \
     FAIL_SYSTEMD_RUN="${4:-0}" \
@@ -88,3 +93,9 @@ run_hook "$mock_bin/intel_lpmd_control" 1 performance 1 post
 grep -qx 'ctl OFF' "$calls" && ! grep -q '^ctl AUTO$' "$calls" ||
   fail "failed systemd-run in performance profile must still keep LPMD off"
 pass "omarchy-intel-lpmd-wake-boost falls back cleanly if systemd-run fails"
+
+# Other CPU models are left alone: the package installs the hook everywhere.
+printf 'model\t\t: 170\n' >"$test_tmp/cpuinfo-mtl"
+CPUINFO="$test_tmp/cpuinfo-mtl" run_hook "$mock_bin/intel_lpmd_control" 1 balanced 0 pre
+[[ ! -s $calls ]] || fail "a Meteor Lake CPU (no LP-E confinement) should be a no-op (got: $(cat "$calls"))"
+pass "omarchy-intel-lpmd-wake-boost acts only on LP-E confinement models"

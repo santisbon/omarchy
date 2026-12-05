@@ -28,6 +28,15 @@ run asus/fix-asus-ptl-display-backlight.sh
 run asus/fix-asus-ptl-b9406-display.sh
 [[ ! -e $work/root/etc/modprobe.d ]] || fail "other machines get no xe options"
 
+# omarchy-hw-pci reads sysfs; here it answers from the stubbed lspci instead: an
+# exact [vendor:device] id, or for vendor:* (only Intel's 8086 is used) any Intel line.
+stub omarchy-hw-pci '[[ ${1:-} == --class ]] && shift 2
+out=$(lspci -nn)
+for id in "$@"; do
+  if [[ $id == 8086:\* ]]; then grep -qi intel <<<"$out" && exit 0
+  else grep -qi "\[$id\]" <<<"$out" && exit 0; fi
+done
+exit 1'
 stub lspci 'echo "00:02.0 VGA compatible controller: Intel Corporation Arrow Lake-S [Intel Graphics] (rev 06) Iris Xe"'
 run intel/video-acceleration.sh
 grep -qx 'pkg-add intel-media-va-driver-non-free libvpl2 libmfx-gen1.2' "$TEST_LOG" || fail "current Intel GPUs get the Quick Sync runtime" "$(cat "$TEST_LOG")"
@@ -123,5 +132,79 @@ done
 
 grep -qx 'fs.inotify.max_user_watches=524288' "$ROOT/etc/sysctl.d/90-omarchy-file-watchers.conf" || fail "the inotify limit ships"
 grep -qx 'fs.inotify.max_user_instances=1024' "$ROOT/etc/sysctl.d/90-omarchy-file-watchers.conf" || fail "the inotify instance limit ships"
+
+# The HP ZBook Ultra G3a 16: an amdgpu module option and a GRUB drop-in, nothing elsewhere.
+rm -rf "$work/root/etc"
+stub omarchy-hw-x86 'exit 0'
+stub omarchy-hw-match 'exit 0'
+run hp/fix-hp-zbook-ultra-g3a-display.sh
+run hp/fix-hp-zbook-ultra-g3a-sleep.sh
+grep -qx 'options amdgpu dcdebugmask=0x2' "$work/root/etc/modprobe.d/omarchy-hp-zbook-ultra-g3a-display.conf" || fail "the ZBook gets memory stutter off"
+grep -qx 'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT iommu.passthrough=1"' "$work/root/etc/default/grub.d/omarchy-hp-zbook-ultra-g3a.cfg" || fail "the ZBook gets IOMMU passthrough through GRUB"
+rm -rf "$work/root/etc"
+stub omarchy-hw-match 'exit 1'
+run hp/fix-hp-zbook-ultra-g3a-display.sh
+run hp/fix-hp-zbook-ultra-g3a-sleep.sh
+[[ ! -e $work/root/etc ]] || fail "other machines get no ZBook settings"
+
+# OpenRazer and FaceTime HD are DKMS: installed only while Secure Boot is off.
+stub sudo '"$@"'
+stub systemctl 'exit 0'
+stub usermod 'echo "usermod $*" >>"$TEST_LOG"'
+stub omarchy-pkg-present 'exit 1'
+export OMARCHY_PATH="$ROOT" OMARCHY_INSTALL_USER=tester
+stub omarchy-hw-razer 'exit 0'
+stub omarchy-hw-facetimehd 'exit 0'
+: >"$TEST_LOG"; stub mokutil 'echo "SecureBoot enabled"'
+run razer.sh >/dev/null
+run apple/fix-facetimehd.sh >/dev/null
+[[ ! -s $TEST_LOG ]] || fail "Razer and FaceTime HD get no DKMS driver under Secure Boot" "$(cat "$TEST_LOG")"
+: >"$TEST_LOG"; stub mokutil 'echo "SecureBoot disabled"'
+run razer.sh >/dev/null
+grep -qx 'pkg-add openrazer-driver-dkms' "$TEST_LOG" || fail "a Razer laptop gets OpenRazer when Secure Boot is off" "$(cat "$TEST_LOG")"
+grep -qx 'usermod -aG plugdev tester' "$TEST_LOG" || fail "the install user joins plugdev, which owns the lighting controls"
+: >"$TEST_LOG"
+run apple/fix-facetimehd.sh >/dev/null
+grep -qx 'pkg-add facetimehd-dkms facetimehd-firmware-fetcher' "$TEST_LOG" || fail "a FaceTime HD Mac gets the driver and fetcher when Secure Boot is off" "$(cat "$TEST_LOG")"
+[[ -f $work/root/etc/systemd/system/systemd-hibernate.service.d/omarchy-facetimehd.conf ]] || fail "FaceTime HD guards hibernation"
+stub omarchy-hw-razer 'exit 1'
+stub omarchy-hw-facetimehd 'exit 1'
+: >"$TEST_LOG"
+run razer.sh >/dev/null
+run apple/fix-facetimehd.sh >/dev/null
+[[ ! -s $TEST_LOG ]] || fail "other machines get neither driver"
+rm -f "$work/bin/mokutil"
+
+# The Elgato Cam Link 4K: Ubuntu's signed v4l2loopback and the relay.
+rm -rf "$work/root/etc"
+: >"$TEST_LOG"
+stub omarchy-hw-elgato-camlink-4k 'exit 0'
+run fix-elgato-camlink-4k.sh
+grep -qx 'pkg-add linux-modules-v4l2loopback-generic v4l2loopback-utils v4l2-relayd' "$TEST_LOG" || fail "the Cam Link gets Ubuntu's signed v4l2loopback and the relay" "$(cat "$TEST_LOG")"
+[[ -f $work/root/etc/v4l2-relayd.d/camlink.conf && -f $work/root/etc/udev/rules.d/71-elgato-camlink-4k.rules ]] || fail "the Cam Link's relay config and udev rule are installed"
+grep -q 'dkms' "$TEST_LOG" && fail "the Cam Link installs no DKMS module"
+: >"$TEST_LOG"; rm -rf "$work/root/etc"
+stub omarchy-hw-elgato-camlink-4k 'exit 1'
+run fix-elgato-camlink-4k.sh
+[[ ! -s $TEST_LOG && ! -e $work/root/etc ]] || fail "machines without a Cam Link get nothing"
+
+# Integrated GPUs map all of RAM but 8 GiB through ttm's module option, from 17 GB up.
+mkdir -p "$work/pci/0000:c4:00.0"
+printf '0x030000\n' >"$work/pci/0000:c4:00.0/class"
+printf '0x1002\n' >"$work/pci/0000:c4:00.0/vendor"
+printf 'MemTotal:       65536000 kB\n' >"$work/meminfo"
+gpu_memory() {
+  OMARCHY_GPU_MEMORY_CONF="$work/root/etc/modprobe.d/omarchy-gpu-memory.conf" OMARCHY_PCI_DEVICES_PATH="$work/pci" \
+    OMARCHY_MEMINFO="$work/meminfo" "$ROOT/bin/omarchy-apply-gpu-memory"
+}
+rm -rf "$work/root/etc"
+[[ $(gpu_memory) == "Letting the GPU map"* ]] || fail "an AMD APU with 64 GB gets a raised cap"
+pages=$(( (65536000 - 8 * 1024 * 1024) / ($(getconf PAGESIZE) / 1024) ))
+grep -qx "options ttm pages_limit=$pages" "$work/root/etc/modprobe.d/omarchy-gpu-memory.conf" || fail "the cap is ttm's pages_limit option"
+[[ $(gpu_memory) == "The GPU can already map"* ]] || fail "a second run changes nothing"
+rm -rf "$work/root/etc"
+printf 'MemTotal:       16000000 kB\n' >"$work/meminfo"
+gpu_memory >/dev/null
+[[ ! -e $work/root/etc ]] || fail "16 GB or less keeps the kernel's default"
 
 pass "hardware fixes apply on their own machines only"

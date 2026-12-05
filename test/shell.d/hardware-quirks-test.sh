@@ -129,6 +129,8 @@ machine() {
   xps13() { dmi sys_vendor "Dell Inc."; dmi product_name "XPS 13 ${1:-DX13260}"; dmi product_sku "${2:-0E53}"; }
   synaptics() { printf '%s\n' 'N: Name="SynPS/2 Synaptics TouchPad"' >"$hw/input-devices"; }
   surface() { dmi sys_vendor "Microsoft Corporation"; dmi product_name "$1"; }
+  # A GPU bound to nouveau, as fix-nouveau-cursor.sh reads it from sysfs.
+  nouveau_bound() { mkdir -p "$hw/nouveau/0000:01:00.0"; printf '0x10de\n' >"$hw/nouveau/0000:01:00.0/vendor"; }
 
   case $name in
     plain) dmi sys_vendor LENOVO; dmi product_name 21HM0000US; dmi product_family "ThinkPad X1 Carbon Gen 11" ;;
@@ -142,8 +144,8 @@ machine() {
     synaptics-modprobe-fails) synaptics; FAKE_MODPROBE_STATUS=1 ;;
     surface-intel) surface "Surface Laptop 3"; FAKE_LSMOD="pinctrl_tigerlake 32768 0" ;;
     xps13-wcl) xps13; FAKE_LSPCI="00:02.0 VGA compatible controller: Intel Corporation Wildcat Lake [Intel Graphics]" ;;
-    nouveau) FAKE_LSPCI="01:00.0 VGA compatible controller: NVIDIA Corporation GK208B\n\tKernel driver in use: nouveau" ;;
-    nouveau-proprietary) FAKE_LSPCI="01:00.0 VGA compatible controller: NVIDIA Corporation GK208B\n\tKernel driver in use: nouveau"; : >"$hw/nvidia.conf" ;;
+    nouveau) nouveau_bound ;;
+    nouveau-proprietary) nouveau_bound; : >"$hw/nvidia.conf" ;;
     *) fail "hardware-quirks-test knows the machine '$name'" ;;
   esac
 
@@ -169,6 +171,7 @@ run_leaf() {
     OMARCHY_DMI_PRODUCT_SKU="$hw/dmi/product_sku" \
     OMARCHY_SYNAPTIC_INPUT_DEVICES="$hw/input-devices" \
     OMARCHY_NVIDIA_MODPROBE_CONFIG="$hw/nvidia.conf" \
+    OMARCHY_NOUVEAU_DRIVER_PATH="$hw/nouveau" \
     bash -eE -c 'source <(sed "s|/etc/initramfs-tools|\$FAKE_ROOT&|g" "$1")' bash "$ROOT/install/$1" </dev/null >/dev/null 2>&1 || status=$?
   {
     printf '%s\n' "$status"

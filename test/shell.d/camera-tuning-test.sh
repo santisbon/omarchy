@@ -83,14 +83,28 @@ SH
 
 chmod +x "$work/bin/"*
 
-# Copy the shipped tuning with a mock camera_dt_node path so tests work on any host.
+# The desktop ships no camera tuning (Omarchy's one, for the Anduril BlueChip,
+# is an ARM machine's), so the test builds one in Omarchy's format, with a mock
+# camera_dt_node path so it works on any host.
 mkdir -p "$work/omarchy/default/camera/tunings/anduril-bluechip/ipa/simple" \
   "$work/omarchy/default/systemd/user"
-cp "$ROOT/default/camera/tunings/anduril-bluechip/ipa/simple/ov08x40.yaml" \
-  "$work/omarchy/default/camera/tunings/anduril-bluechip/ipa/simple/"
-sed "s|^camera_dt_node=.*|camera_dt_node=\"$work/dt/camera10\"|" \
-  "$ROOT/default/camera/tunings/anduril-bluechip/tuning.conf" \
-  >"$work/omarchy/default/camera/tunings/anduril-bluechip/tuning.conf"
+printf '%s\n' '# libcamera simple-pipeline IPA tuning (test fixture).' 'version: 1' 'algorithms: []' \
+  >"$work/omarchy/default/camera/tunings/anduril-bluechip/ipa/simple/ov08x40.yaml"
+cat >"$work/omarchy/default/camera/tunings/anduril-bluechip/tuning.conf" <<CONF
+description="Anduril BlueChip front camera (OV08X40)"
+match_dt=("anduril,bluechip")
+camera_dt_node="$work/dt/camera10"
+camera_name="/base/soc@0/cci@ac16000/i2c-bus@1/camera@10"
+card_label="Front Camera"
+width=1920
+height=1080
+format="NV12"
+framerate="30/1"
+gamma="1.5"
+contrast="1.05"
+saturation="1.4"
+ipa_dir="ipa"
+CONF
 cp "$ROOT/default/systemd/user/omarchy-camera-relay.service" \
   "$ROOT/default/systemd/user/omarchy-camera-guard.service" \
   "$work/omarchy/default/systemd/user/"
@@ -109,7 +123,6 @@ bash -n "$ROOT/bin/omarchy-camera-tuning" || fail "omarchy-camera-tuning has val
 bash -n "$ROOT/bin/omarchy-camera-relay" || fail "omarchy-camera-relay has valid syntax"
 bash -n "$ROOT/bin/omarchy-camera-guard" || fail "omarchy-camera-guard has valid syntax"
 bash -n "$ROOT/install/user/first-run/camera-tuning.sh" || fail "camera-tuning first-run has valid syntax"
-bash -n "$ROOT/migrations/1795705800.sh" || fail "camera-tuning migration has valid syntax"
 python3 -m py_compile "$ROOT/bin/omarchy-camera" || fail "omarchy-camera has valid syntax"
 python3 -m py_compile "$ROOT/bin/omarchy-camera-relay-daemon" || fail "omarchy-camera-relay-daemon has valid syntax"
 
