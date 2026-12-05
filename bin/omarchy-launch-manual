@@ -1,7 +1,8 @@
 #!/bin/bash
 
-# omarchy:summary=Open the Omarchy manual in the current language
-
-# Each language's manual lives on that language's own site (locales.json).
-site=$(jq -r --arg code "$(omarchy-language)" '.[$code].site // empty' "$OMARCHY_PATH/default/i18n/locales.json")
-exec omarchy-launch-webapp "${site:-https://omarchy.org/}manual/"
+# omarchy:summary=Open the Omarchy manual
+# Omarchy keeps a manual site for each language (default/i18n/locales.json).
+# The distro's build rewrites https://omarchy.org/manual/ to the distro's own
+# manual (port/rename.sh, DISTRO_MANUAL_URL), which has one site for every
+# language, so this opens that address.
+exec omarchy-launch-webapp "https://omarchy.org/manual/"
