@@ -167,7 +167,7 @@ if (( EUID != 0 )); then
   grep -q 'no keyboard layout could be set after 3 attempts' "$tmp/log" || fail "the log records giving up" "$(cat "$tmp/log")"
   grep -qx 'XKBLAYOUT="us"' "$conf" || fail "the install's layout is left alone" "$(cat "$conf")"
 fi
-sed -n '/^run_setup() {/,/^}/p' "$ROOT/bin/omarchy-provision-owner" | grep -qx '    keyboard_form || return 1' ||
+sed -n '/^run_setup() {/,/^}/p' "$ROOT/bin/omarchy-provision-owner" | grep -qE '^ +keyboard_form \|\| return 1$' ||
   fail "a failed keyboard step fails the setup attempt, which offers retry or a console"
 pass "a machine that can't set any layout fails the attempt after three tries, reaching setup's retry-or-console screen"
 

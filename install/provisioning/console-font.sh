@@ -1,11 +1,13 @@
 # The console font setup is drawn in: Terminus, which covers every language the
 # setup form can be read in, patched with the half blocks the Omarchy logo and
 # the progress icon are made of (console-font.py). The kernel's own fonts carry
-# only the IBM PC character set.
+# only the IBM PC character set. The Terminus files are Ubuntu's, from
+# console-setup-linux in /usr/share/consolefonts: Uni3, the widest character set,
+# in bold, at 8x16 or 16x32.
 #
-# Sourced by first-boot owner setup (omarchy-provision-owner) and, through the
-# copy the ISO vendors beside its copy of setup-form.sh, by the installer, so an
-# install and the first boot that finishes it are set in one font at one size.
+# Omarchy's installer sources this file beside its copy of setup-form.sh. On
+# this system first-boot owner setup is drawn in kmscon (kmscon.sh) and sizes
+# the console behind it itself, so nothing on this system sources it.
 #
 #   omarchy_console_font <tty> [<art> [<text>...]]
 #       0 once the console is in Terminus, 1 when it is left as it was: not a
@@ -16,7 +18,7 @@
 omarchy_console_font_py=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/console-font.py
 
 omarchy_console_font() {
-  local tty=$1 rows cols width height terminus=ter-v16b font
+  local tty=$1 rows cols width height terminus=Uni3-TerminusBold16 font
   [[ $tty == /dev/tty[0-9]* ]] || return 1
   shift
 
@@ -28,13 +30,13 @@ omarchy_console_font() {
   read -r rows cols < <(stty size 2>/dev/null <"$tty") || return 1
   IFS=x read -r width height _ < <(showconsolefont -i -C "$tty" 2>/dev/null) || return 1
   [[ $rows$cols$width$height =~ ^[0-9]+$ ]] || return 1
-  (( 4 * (cols * width / 16) * (rows * height / 32) >= 22000 )) && terminus=ter-v32b
+  (( 4 * (cols * width / 16) * (rows * height / 32) >= 22000 )) && terminus=Uni3-TerminusBold32x16
 
   font=${OMARCHY_CONSOLE_FONT_DIR:-/run/omarchy}/$terminus${1:+-art}.psf
   # A font with art is built each time: the text beside the art changes.
   if [[ ! -s $font || $# -gt 0 ]]; then
     mkdir -p "${font%/*}" 2>/dev/null || return 1
-    python3 "$omarchy_console_font_py" "/usr/share/kbd/consolefonts/$terminus.psf.gz" "$font" "$@" 2>/dev/null || return 1
+    python3 "$omarchy_console_font_py" "/usr/share/consolefonts/$terminus.psf.gz" "$font" "$@" 2>/dev/null || return 1
   fi
   setfont -C "$tty" "$font" 2>/dev/null
 }

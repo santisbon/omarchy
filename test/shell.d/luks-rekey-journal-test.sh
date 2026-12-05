@@ -30,7 +30,8 @@ sed -n '/^CRYPTTAB=/p; /^PROVISIONING_KEY=/p; /^CONF_HOOK=/p; /^UMASK_CONF=/p; /
 grep -q '^luks_auto_unlock_drop() {' "$tmp/unlock.sh" && grep -q '^restore_unlock_files() {' "$tmp/unlock.sh" &&
   grep -q '^luks_record_slots() {' "$tmp/unlock.sh" ||
   fail "omarchy-provision-owner defines the auto-unlock callbacks and the slot record"
-sed -n '/^rekey_luks() {/,/^}/p; /^run_provisioning() {/,/^}/p; /^cleanup_oem_state() {/,/^}/p
+sed -n '/^KMSCON_STATE=/p; /^KMSCON_RESUME=/p; /^KMSCON_RELAUNCH=/p
+  /^rekey_luks() {/,/^}/p; /^run_provisioning() {/,/^}/p; /^cleanup_oem_state() {/,/^}/p
   /^run_setup() {/,/^}/p
   /^rekey_accepts_password() {/,/^}/p' \
   "$ROOT/bin/omarchy-provision-owner" |
