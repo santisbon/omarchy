@@ -1,7 +1,7 @@
 echo "Tune kernel VM, split-lock, THP, and network defaults for desktop responsiveness"
 
 sysctl_dropin=/etc/sysctl.d/99-omarchy-desktop.conf
-thp_dropin=/etc/tmpfiles.d/omarchy-thp.conf
+thp_dropin=/usr/lib/tmpfiles.d/omarchy-thp.conf
 
 # A dev checkout can run ahead of omarchy-config: stay pending until both
 # drop-ins land so the settings persist across reboots too.
