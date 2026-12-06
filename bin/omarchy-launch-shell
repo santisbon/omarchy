@@ -29,6 +29,27 @@
 # that began before the update that introduced it.
 export OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
 
+# Qt keeps compiled QML in $XDG_CACHE_HOME/quickshell/qmlcache and reuses an entry
+# while the source file's timestamp is unchanged. The desktop package stamps its
+# files with its changelog's date, so a rebuild or reinstall can ship new shell
+# code under old timestamps and Quickshell would run the old code. The cache is
+# dropped when the installed desktop version ($OMARCHY_PATH/version, written at
+# build time) differs from the one recorded when the cache was last kept.
+clear_stale_qml_cache() {
+  local cache_root=${XDG_CACHE_HOME:-$HOME/.cache}/quickshell
+  local stamp=$cache_root/omarchy-version
+  local installed="" recorded=""
+
+  [[ -r $OMARCHY_PATH/version ]] && installed=$(<"$OMARCHY_PATH/version")
+  [[ -n $installed ]] || return 0
+  [[ -r $stamp ]] && recorded=$(<"$stamp")
+  [[ $installed == "$recorded" ]] && return 0
+
+  rm -rf -- "$cache_root/qmlcache"
+  mkdir -p -- "$cache_root" && printf '%s\n' "$installed" >"$stamp"
+}
+clear_stale_qml_cache
+
 run_shell() {
   local startup_background
   startup_background=$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null)
