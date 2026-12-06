@@ -34,7 +34,7 @@ if [[ -d $work_dir ]]; then
     done
   fi
 
-  # The port: mise is preinstalled but can be removed, and without mise there is no trust to
+  # On Oaxaca, mise is preinstalled but can be removed, and without mise there is no trust to
   # revoke; the file below is still repaired or deleted.
   if [[ $was_ignored == "false" ]] && command -v mise >/dev/null; then
     # Normal Mise trust is recorded against the config-root directory, while

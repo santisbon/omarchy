@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# The port's omarchy-snapshot drives Timeshift instead of Snapper: it snapshots a btrfs root
+# Oaxaca's omarchy-snapshot drives Timeshift instead of Snapper: it snapshots a btrfs root
 # with an on-demand (tag O) snapshot described "omarchy-update <version>", and keeps only the
 # newest OMARCHY_SNAPSHOT_KEEP of those, never touching a snapshot it did not take.
 

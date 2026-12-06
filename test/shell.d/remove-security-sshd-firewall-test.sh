@@ -102,7 +102,7 @@ for failure in delete-limit delete-port delete-service delete-service-limit relo
 done
 pass "each UFW deletion and reload failure is returned without false success"
 
-# The port: Ubuntu's OpenSSH app profile goes away with openssh-server, and ufw fails on a profile
+# On Oaxaca, Ubuntu's OpenSSH app profile goes away with openssh-server, and ufw fails on a profile
 # it cannot find, so a failure deleting by app profile does not stop the removal.
 for failure in delete-app-allow delete-app-limit; do
   prepare_case "$failure"

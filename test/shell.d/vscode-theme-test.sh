@@ -88,7 +88,7 @@ grep -q '"workbench.colorTheme": "Hackerman"' "$TEST_HOME/.config/Code/User/sett
 pass "VS Code theme sync finds a registered extension without starting the editor"
 
 printf '{"bjarne.hackerman-omarchy-1.0.0":true}\n' >"$EXTENSIONS/.obsolete"
-# The port reads the list back after an install, so a failed install keeps the old theme.
+# Oaxaca reads the list back after an install, so a failed install keeps the old theme.
 LISTED_EXTENSIONS=bjarne.hackerman-omarchy run_vscode_sync
 [[ $(editor_calls) == $'--install-extension Bjarne.hackerman-omarchy\n--list-extensions' ]] || fail "VS Code theme sync reinstalls an extension marked obsolete" "$(editor_calls)"
 rm -f "$EXTENSIONS/.obsolete"

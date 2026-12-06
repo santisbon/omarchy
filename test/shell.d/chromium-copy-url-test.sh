@@ -66,7 +66,7 @@ pass "copy-url native host installer registers the stable extension id"
 grep -q 'user/chromium.sh' "$ROOT/install/user/all.sh" ||
   fail "user install runs the Chromium native messaging host setup"
 
-# The port's install/user/chromium.sh skips the hosts when no chromium command
+# Branch oaxaca's install/user/chromium.sh skips the hosts when no chromium command
 # is present (Remove > Browser can take Chromium off), so a stub stands in for
 # the browser, and a run without one must register nothing.
 fake_chromium_bin="$TMPDIR/fake-chromium-bin"

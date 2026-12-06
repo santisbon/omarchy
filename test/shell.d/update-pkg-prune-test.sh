@@ -25,7 +25,7 @@ run_pkg_prune() {
   PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-update-pkg-prune"
 }
 
-# The port prunes with apt's autoclean, which drops only the .deb files no
+# Oaxaca prunes with apt's autoclean, which drops only the .deb files no
 # configured source still offers, so the installed version's file stays.
 write_stub sudo 'printf "%s\n" "$*" >"$SUDO_LOG"; exit 0'
 
@@ -42,7 +42,7 @@ grep -q 'Could not prune the package cache' "$test_tmp/fail.out" ||
   fail "cache prune warns when it fails" "$(cat "$test_tmp/fail.out")"
 pass "cache prune warns but does not abort the update"
 
-# The port runs the prune after the packages update (bin/omarchy-update says
+# Oaxaca runs the prune after the packages update (bin/omarchy-update says
 # why): autoclean only drops files the archive no longer offers, and the
 # upgrade is what makes the old ones obsolete.
 line_of() {

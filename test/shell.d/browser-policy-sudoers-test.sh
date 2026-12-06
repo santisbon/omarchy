@@ -35,7 +35,7 @@ gated=$(grep -A1 -E '^if \(\( EUID == 0 \)\); then$' "$helper" || true)
 
 pass "browser policy sudoers rule is scoped to a single color argument"
 
-# The port's browser installer offers no Edge (docs/6, choice 16), so its policy
+# Oaxaca's browser installer offers no Edge (docs/6, choice 16), so its policy
 # directory left the list (commit e64cf328).
 for dir in /etc/chromium/policies/managed /etc/opt/chrome/policies/managed \
   /etc/brave/policies/managed; do

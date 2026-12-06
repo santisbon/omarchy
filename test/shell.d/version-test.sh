@@ -10,7 +10,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 stub_bin="$test_tmp/bin"
 mkdir -p "$stub_bin"
 
-# The port reads the version of omarchy-tools, the package that ships these
+# Oaxaca reads the version of omarchy-tools, the package that ships these
 # scripts, through dpkg-query -W -f='${Version}'. dpkg-query fails for a
 # package it has never heard of, and prints nothing for one that was removed
 # but left its configuration files behind.

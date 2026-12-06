@@ -192,7 +192,7 @@ assertDeepEqual(
 const defaultItems = menu.parseMenuJsonc(defaultMenuJsonc)
 const defaultById = Object.fromEntries(defaultItems.map(item => [item.id, item]))
 
-// Needs the real menu (Omarchy's test used Brave and Zen, whose entries the port
+// Needs the real menu (Omarchy's test used Brave and Zen, whose entries Oaxaca
 // dropped; Chromium and Firefox have the same three entries): app rows sort after all menu items, and only at that
 // item count does the order tiebreak alone bury an installed app.
 const rankBase = menu.mergeMenuSources(defaultItems, [])

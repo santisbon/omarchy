@@ -69,7 +69,7 @@ cat >"$test_tmp/bin/omarchy-cmd-present" <<'SH'
 #!/bin/bash
 [[ $1 == fprintd-delete && ${TEST_FPRINTD:-1} == 1 ]]
 SH
-# The port keeps fprintd and libpam-fprintd installed: logged so a call is caught.
+# Oaxaca keeps fprintd and libpam-fprintd installed: logged so a call is caught.
 cat >"$test_tmp/bin/omarchy-pkg-drop" <<'SH'
 #!/bin/bash
 printf 'package %s\n' "$*" >>"$TEST_LOG"

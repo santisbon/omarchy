@@ -6,7 +6,7 @@ echo "Use the plugin IDs, app IDs and variables that plugins and themes expect, 
 # manifest, and the icon font's family. Before, the build renamed them, and copies of the old
 # names sit in this user's files: the bar layout in ~/.config/omarchy/shell.json, Hyprland's
 # config, uwsm's environment, plugin clones' manifests, Chromium's native-messaging hosts.
-# This puts the upstream names back in those files and adds the links omarchy-compat-links makes
+# This puts the names omacom/omarchy uses back in those files and adds the links omarchy-compat-links makes
 # for new users. "omar""chy" is written in two parts so the build's rename leaves it alone.
 upstream="omar""chy"
 upstream_upper="OMAR""CHY"
@@ -41,7 +41,7 @@ for file in "${files[@]}"; do
 done
 
 # Chromium's native-messaging hosts are files named after the host; the browser extensions
-# now ask for the upstream host names, so the old files go and the installers write the new ones.
+# now ask for the host names omacom/omarchy uses, so the old files go and the installers write the new ones.
 old_hosts=$(compgen -G "$HOME/.config/*/NativeMessagingHosts/com.$own.*.json"; compgen -G "$HOME/.config/BraveSoftware/*/NativeMessagingHosts/com.$own.*.json") || true
 if [[ -n $old_hosts ]]; then
   printf '%s\n' "$old_hosts" | while IFS= read -r host; do rm -f -- "$host"; done

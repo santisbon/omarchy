@@ -2,7 +2,7 @@
 
 In addition to the standard Linux tools, Omarchy also ships with a bunch of enhanced shell tools. Here are the key ones.
 
-> **Oaxaca: works differently.** Oaxaca preinstalls these tools from Ubuntu's archive (the universe component) instead of Arch's packages. Zoxide and eza, which the `cd`, `ls` and `lt` aliases use, were dropped from the port at first and came back preinstalled.
+> **Oaxaca: works differently.** Oaxaca preinstalls these tools from Ubuntu's archive (the universe component) instead of Arch's packages. Zoxide and eza, which the `cd`, `ls` and `lt` aliases use, were dropped from Oaxaca at first and came back preinstalled.
 
 ## fzf
 

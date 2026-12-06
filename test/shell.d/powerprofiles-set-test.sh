@@ -65,8 +65,8 @@ pass "power profile autodetect restores battery preference"
 
 rm "$tmp_dir/state/ac"
 ON_BATTERY=0 "$ROOT/bin/omarchy-powerprofiles-set"
-# The port defaults to balanced on AC as on battery (bin/omarchy-powerprofiles-set, port
-# commit 93ca7924); Omarchy picked performance on AC.
+# Oaxaca defaults to balanced on AC as on battery (bin/omarchy-powerprofiles-set,
+# commit 93ca7924 on branch oaxaca); Omarchy picked performance on AC.
 [[ $(tail -n 1 "$tmp_dir/calls") == "balanced" ]] || fail "power profile uses balanced as AC default"
 pass "power profile uses balanced as AC default"
 

@@ -7,7 +7,7 @@
 
 # Writes three root-owned files, all named after <name>:
 #   /etc/apt/keyrings/<name>.gpg           the vendor's signing key, binary form
-#   /etc/apt/sources.list.d/<name>.sources the repository in deb822 format
+#   /etc/apt/sources.list.d/<name>.sources the vendor's apt repository in deb822 format
 #   /etc/apt/preferences.d/<name>          only with --pin: a priority for that origin
 # omarchy-pkg-repo-remove <name> takes all three away again.
 

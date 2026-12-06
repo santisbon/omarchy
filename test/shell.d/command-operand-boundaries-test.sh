@@ -24,7 +24,7 @@ trap 'rm -rf "$test_tmp"' EXIT
 mock_bin="$test_tmp/bin"
 mkdir -p "$mock_bin"
 
-# The port's package helpers run dpkg-query and apt-get. The fakes record their arguments; the
+# Oaxaca's package helpers run dpkg-query and apt-get. The fakes record their arguments; the
 # fake dpkg-query reports "installed" only for a package named "installed" that follows "--".
 package_calls="$test_tmp/package-calls"
 cat >"$mock_bin/dpkg-query" <<'STUB'

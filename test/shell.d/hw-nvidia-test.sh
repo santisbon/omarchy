@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# The port's nvidia.lua skips the NVIDIA variables when the session set OMARCHY_GPU_OFFLOAD=nvidia
+# Branch oaxaca's nvidia.lua skips the NVIDIA variables when the session set OMARCHY_GPU_OFFLOAD=nvidia
 # (hybrid graphics); a test run from such a session must not inherit that.
 unset OMARCHY_GPU_OFFLOAD
 require_command lua

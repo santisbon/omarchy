@@ -5,8 +5,8 @@
 
 set -euo pipefail
 
-# The fork keeps upstream's plugin ID, so the two can't be installed at once.
-# The fork's README (https://github.com/santisbon/omarchy-pods) sends users to this menu entry.
+# santisbon/omarchy-pods keeps thisisgm/omarchy-pods' plugin ID, so the two can't be installed at once.
+# santisbon/omarchy-pods' README (https://github.com/santisbon/omarchy-pods) sends users to this menu entry.
 id=io.github.thisisgm.omapods
 repo=https://github.com/santisbon/omarchy-pods
 dir="$HOME/.config/omarchy/plugins/$id"
@@ -22,7 +22,7 @@ airpods_paired() {
 }
 
 if [[ -d $dir ]] && [[ $(git -C "$dir" remote get-url origin 2>/dev/null) != "$repo"* ]]; then
-  echo -e "\nRemoving the upstream AirPods plugin..."
+  echo -e "\nRemoving thisisgm's AirPods plugin..."
   omarchy-plugin-remove "$id" --yes
 fi
 

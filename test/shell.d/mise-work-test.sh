@@ -22,7 +22,7 @@ HOME="$work/home" PATH="$work/bin:$PATH" bash -eE -c 'source "$1"' bash "$ROOT/i
 [[ ! -e $work/home/Work/.mise.toml ]] || fail "mise-work puts no project bin/ directories on PATH (no ~/Work/.mise.toml)"
 pass "mise-work makes the Work directories and needs no network"
 
-# The port preinstalls mise, but it can be removed: the PATH migration must still finish (later
+# Oaxaca preinstalls mise, but it can be removed: the PATH migration must still finish (later
 # migrations wait on it) and delete the stock ~/Work/.mise.toml, with no mise to revoke trust in.
 nomise="$work/nomise"
 mkdir -p "$nomise/bin" "$nomise/home/Work"

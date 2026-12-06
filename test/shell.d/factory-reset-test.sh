@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # The factory reset's Ubuntu parts (the distro's docs/6): the functions of
-# omarchy-system-factory-reset, -finish and omarchy-provision-owner that the port rewrote,
+# omarchy-system-factory-reset, -finish and omarchy-provision-owner that branch oaxaca rewrote,
 # each loaded on its own from its script and run on files under a temporary directory with
 # stand-ins for the commands that would change the machine. The whole reset, with its
 # reboots, runs in the distro's VM test (make factory-reset-test).

@@ -75,7 +75,7 @@ assertEqual(acronymMatches[0], 'Google Contacts', 'short acronym matching still 
 const directMatches = search.sortedEntries(entries, 'obs').map(row => search.entryName(row.entry))
 assertEqual(directMatches[0], 'OBS Studio', 'direct app-name matching still works')
 
-// The port routes launches through bin/omarchy-launch-desktop, which runs the same
+// Oaxaca routes launches through bin/omarchy-launch-desktop, which runs the same
 // "uwsm-app -- gtk-launch" and adds discrete-GPU offload on hybrid graphics (commit dfe338ce).
 const appLibraryQml = fs.readFileSync(path.join(root, 'shell/services/AppLibrary.qml'), 'utf8')
 assert(

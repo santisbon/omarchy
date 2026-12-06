@@ -178,7 +178,7 @@ case "${1:-}" in
     exec /usr/bin/rm -f -- "$4"
     ;;
   pam-auth-update)
-    # The port enables its pam-auth-update profile instead of editing
+    # Oaxaca enables the omarchy-u2f pam-auth-update profile instead of editing
     # /etc/pam.d/sudo and polkit-1 (bin/omarchy-setup-security-fido2,
     # setup_pam_config).
     if (( $# != 4 )) || [[ $2 != "--package" || $3 != "--enable" || $4 != "omarchy-u2f" ]]; then

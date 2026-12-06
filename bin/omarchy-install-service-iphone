@@ -11,7 +11,7 @@ action() { echo -e "\e[33m$*\e[0m"; }
 echo "This sets up your iPhone's messages, contacts, notifications, calls and media controls."
 action "Keep the iPhone unlocked and nearby until this finishes.\n"
 
-# iphonebridge comes from Oaxaca's repository, which publishes the project's release .deb unchanged.
+# iphonebridge comes from Oaxaca's repository, which publishes iphonebridge's release .deb unchanged.
 # Its package installs the daemon's AppArmor profile; oFono carries the calls.
 omarchy-pkg-add iphonebridge ofono wl-clipboard ibus-data fonts-noto-color-emoji
 # The wait at the end asks the daemon for calls and media control, which it reports from 0.20.4 on,

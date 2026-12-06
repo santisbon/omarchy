@@ -8,7 +8,7 @@ Keeping your passwords in a password manager is a best practice. Doubly so if yo
 
 You start 1Password with `Super + Shift + /`. If it isn't installed yet, that hotkey kicks off the installation first (you can also use _Install > Service > 1Password_ from the Omarchy menu). The installer also brings the 1Password command line tool and sets up the 1Password extension for Chrome and Chromium; restart your browser to load it.
 
-> **Oaxaca: works differently.** The 1Password installer adds 1Password's own apt repository and installs the `1password` and `1password-cli` packages from there; _Remove > Services > 1Password_ removes both packages, the repository and the Chromium extension setting.
+> **Oaxaca: works differently.** The 1Password installer adds 1Password's own apt repository and installs the `1password` and `1password-cli` packages from there; _Remove > Services > 1Password_ removes both packages, 1Password's apt repository and the Chromium extension setting.
 
 ## Bitwarden
 
@@ -20,7 +20,7 @@ You start 1Password with `Super + Shift + /`. If it isn't installed yet, that ho
 
 [Spotify](https://spotify.com/) is the world's most popular streaming music service. Omarchy ships it as a web app, which gives you the full player, media keys, and Spotify Connect, but not offline downloads. Start it with `Super + Shift + M`.
 
-> **Oaxaca: works differently.** The Spotify installer adds Spotify's own apt repository and installs Spotify's `spotify-client` package from there; _Remove > Services > Spotify_ removes the package and the repository.
+> **Oaxaca: works differently.** The Spotify installer adds Spotify's own apt repository and installs Spotify's `spotify-client` package from there; _Remove > Services > Spotify_ removes the package and Spotify's apt repository.
 
 ## Notion
 

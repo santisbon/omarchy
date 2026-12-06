@@ -6,7 +6,7 @@
 
 set -e
 
-# Omarchy drives Snapper and restores from Limine's boot menu. This port uses Timeshift, which
+# Omarchy drives Snapper and restores from Limine's boot menu. Oaxaca uses Timeshift, which
 # takes snapshots of the @ subvolume on the btrfs layout the installer creates (@ and @home) and
 # restores them from the running system or from the installation USB stick; GRUB cannot list
 # snapshots of an encrypted root. Only btrfs installs have snapshots: the installer keeps Timeshift

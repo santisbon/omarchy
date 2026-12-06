@@ -184,7 +184,7 @@ pass "theme set syncs tmux with a handful of clients ($tmux_clients)"
 # registry already lists the theme's extension, so no editor is started to ask,
 # and Hunk's settle nudge comes after the switch has returned.
 list_calls=$(cat "$sandbox"/calls-*.log | grep -c '^code .*--list-extensions' || true)
-# The port asks the editor once after it installs an extension, so that a failed install leaves
+# Oaxaca asks the editor once after it installs an extension, so that a failed install leaves
 # the settings alone; a theme whose extension is installed asks nothing.
 install_calls=$(cat "$sandbox"/calls-*.log | grep -c '^code .*--install-extension' || true)
 (( list_calls <= install_calls )) || fail "theme set reads VS Code's extension registry instead of starting the editor" \

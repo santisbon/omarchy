@@ -513,7 +513,7 @@ var GUARD_READERS = [
 // name cannot hold (wine32:i386, bash>=1) goes to dpkg-query itself, the way
 // the real command asks, so the two agree there too.
 //
-// The upstream version of this prelude read `pacman -Qq` and `pacman -Qi`.
+// omacom/omarchy's version of this prelude read `pacman -Qq` and `pacman -Qi`.
 // With no pacman on the system the set came out empty: every Install entry
 // guarded by `! omarchy-pkg-present` showed even when its package was
 // installed, and every Remove entry was hidden (found 2026-10-14).

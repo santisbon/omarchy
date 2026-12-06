@@ -13,7 +13,7 @@
 set -euo pipefail
 
 # "omar""chy" is written in two parts so the build's rename, which turns every omarchy into
-# the distro's name, leaves the upstream name as it is here.
+# the distro's name, leaves the name omacom/omarchy uses as it is here.
 upstream="omar""chy"
 own="omarchy"
 [[ $own != "$upstream" ]] || exit 0

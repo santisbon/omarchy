@@ -4,7 +4,7 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
-# A script the install steps source or run must exist: the port deletes Arch-only files, and a call
+# A script the install steps source or run must exist: branch oaxaca deletes Arch-only files, and a call
 # left behind stops the installer on a real machine, which the unit tests of other scripts do not reach.
 cd "$ROOT"
 missing=$(grep -rhoE '(source|run_logged|bash) "\$OMARCHY_(INSTALL|PATH)/[A-Za-z0-9_./-]+"' bin install |

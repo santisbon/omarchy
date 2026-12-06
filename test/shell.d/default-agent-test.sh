@@ -187,7 +187,7 @@ assert_lazy_stub() {
   "$test_home/.local/bin/$command" --version
   mapfile -t mise_calls <"$mise_history"
 
-  # The port's wrapper first adds mise's LTS Node for an npm: package, since
+  # Oaxaca's wrapper first adds mise's LTS Node for an npm: package, since
   # Ubuntu's base install has no Node (bin/omarchy-mise-install, "node_line").
   if [[ $package == npm:* ]]; then
     [[ ${mise_calls[0]} == "use -g --quiet node@lts" ]] ||
@@ -271,7 +271,7 @@ pass "user setup configures system lazy tools from registry shorthands"
 source "$ROOT/install/user/mise.sh"
 [[ ! -s $stub_log ]] || fail "user setup must not create handwritten mise wrappers"
 pass "user setup leaves ordinary lazy wrappers to mise"
-# Upstream's Remove Preinstalls step cleared these lazy stubs here; the port
+# Omarchy's Remove Preinstalls step cleared these lazy stubs here; branch oaxaca
 # deleted omarchy-remove-preinstalls (commit c304e943), so the test clears them
 # itself before the checks below, which expect no agent installed.
 for command in omp ori grok crush cursor-agent muse kimi; do
@@ -858,7 +858,7 @@ grep -F "missing is not installed" "$test_tmp/missing-output" >/dev/null ||
   fail "agent launcher explains when the default command is missing"
 pass "agent launcher reports a missing default command"
 
-# OpenClaw is not part of the port (the distro's docs/6, choice 73): the default
+# OpenClaw is not part of Oaxaca (the distro's docs/6, choice 73): the default
 # agent does not offer it.
 if omarchy-default-agent openclaw >/dev/null 2>&1; then
   fail "omarchy-default-agent does not offer OpenClaw"

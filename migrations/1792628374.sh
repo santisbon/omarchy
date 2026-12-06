@@ -1,7 +1,7 @@
 echo "Point the nwg-displays launcher at monitors-gui.lua"
 
 # nwg-displays' own launcher runs it without -m, so a layout saved from the app launcher was
-# written to ~/.config/hypr/monitors.lua, over the hand-edited file. The port's launcher of the
+# written to ~/.config/hypr/monitors.lua, over the hand-edited file. Oaxaca's launcher of the
 # same name runs omarchy-launch-monitors instead, which saves to monitors-gui.lua. New users get it at first login (omarchy-refresh-applications); this copies
 # it for users who existed before, unless they have a launcher of that name of their own.
 launcher="nwg-displays.desktop"

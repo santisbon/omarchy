@@ -77,7 +77,7 @@ steps_run() {
 
 # Every step of a whole update, in order. $1 asks for the one a person confirms;
 # an empty $2 leaves out the shell restart, for an update with nothing to migrate.
-# Stay Awake bookends the work, so it is here twice. The port has no keyring or
+# Stay Awake bookends the work, so it is here twice. Oaxaca has no keyring or
 # AUR step (apt has neither), and prunes the package cache after the upgrade
 # rather than before the snapshot (bin/omarchy-update says why).
 expected_steps() {

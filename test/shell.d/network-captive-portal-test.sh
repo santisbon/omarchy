@@ -49,6 +49,6 @@ assertEqual(url.hostname, 'connectivity-check.ubuntu.com', 'browser entry point 
 assertEqual(url.username + url.password, '', 'browser entry point contains no credentials')
 JS
 
-# NetworkManager's probe is Ubuntu's own default: the port ships no connectivity drop-in.
-[[ ! -e $ROOT/etc/NetworkManager/conf.d/omarchy-connectivity.conf ]] || fail "the port ships no NetworkManager connectivity drop-in"
-pass "the port ships no NetworkManager connectivity drop-in"
+# NetworkManager's probe is Ubuntu's own default: Oaxaca ships no connectivity drop-in.
+[[ ! -e $ROOT/etc/NetworkManager/conf.d/omarchy-connectivity.conf ]] || fail "Oaxaca ships no NetworkManager connectivity drop-in"
+pass "Oaxaca ships no NetworkManager connectivity drop-in"

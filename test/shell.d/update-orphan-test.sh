@@ -26,7 +26,7 @@ run_orphan_checker() {
   HOME="$test_home" PATH="$stub_bin:$ROOT/bin:$PATH" "$ROOT/bin/omarchy-update-orphan-pkgs" "$@"
 }
 
-# The port lists apt's orphans from a simulated autoremove, whose "Remv name
+# Oaxaca lists apt's orphans from a simulated autoremove, whose "Remv name
 # [version]" lines name each package apt would remove; the other lines are noise.
 write_stub apt-get '
 if [[ $1 == "-s" && $2 == "autoremove" ]]; then

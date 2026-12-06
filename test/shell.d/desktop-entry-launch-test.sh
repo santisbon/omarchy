@@ -85,8 +85,8 @@ wait_for_launch() {
   return 1
 }
 
-# The port's installers start the app through one of three scoped launches:
-# "uwsm-app -- gtk-launch <id>" as upstream, omarchy-launch-desktop (which runs
+# Oaxaca's installers start the app through one of three scoped launches:
+# "uwsm-app -- gtk-launch <id>" as omacom/omarchy does, omarchy-launch-desktop (which runs
 # that same gtk-launch and adds discrete-GPU offload, commit dfe338ce), or, for
 # a Flatpak, "uwsm-app -- flatpak run <app id>".
 assert_detached_installer_launch() {

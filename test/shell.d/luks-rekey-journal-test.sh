@@ -8,7 +8,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 # Each attempt is its own process, like a reboot: omarchy-provision-owner's
 # setup attempt from the accepted owner form on, the shared re-key, and a
 # cryptsetup that is either a slot-table fake or the real binary on a
-# file-backed LUKS2 or LUKS1 volume. The boot-time unlock is the port's: the
+# file-backed LUKS2 or LUKS1 volume. The boot-time unlock is Oaxaca's: the
 # keyfile, /etc/crypttab naming it and cryptsetup-initramfs's conf-hook, with
 # update-initramfs stubbed.
 

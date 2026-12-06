@@ -125,7 +125,7 @@ pass "update lock PID is diagnostic and survives rejected contenders"
 # would otherwise leave the inhibitor holding the flock forever, blocking every
 # later update and silencing omarchy-migrate-notify, which reads the same lock.
 inhibit_pid_file="$test_tmp/inhibit-pid"
-# The port has no keyring step (apt has no pacman keyring to refresh), so the
+# Oaxaca has no keyring step (apt has no pacman keyring to refresh), so the
 # step held open here is omarchy-update-dev, the first one after the inhibitor starts.
 dev_marker="$test_tmp/dev-started"
 write_stub omarchy-snapshot 'exit 0'

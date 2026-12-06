@@ -36,7 +36,7 @@ run_install
 mapfile -t calls <"$TEST_LOG"
 [[ ${calls[0]} == "omarchy-pkg-repo-add github-cli https://cli.github.com/packages/githubcli-archive-keyring.gpg https://cli.github.com/packages stable main amd64" ]] ||
   fail "GitHub's apt repository is added as the page gives it" "$(cat "$TEST_LOG")"
-[[ ${calls[1]} == "omarchy-pkg-add gh" ]] || fail "apt installs gh after the repository" "$(cat "$TEST_LOG")"
+[[ ${calls[1]} == "omarchy-pkg-add gh" ]] || fail "apt installs gh after GitHub's apt repository" "$(cat "$TEST_LOG")"
 ! grep -q '^sudo rm' "$TEST_LOG" || fail "nothing is deleted without a hand-made source" "$(cat "$TEST_LOG")"
 pass "the GitHub CLI installs from GitHub's apt repository"
 
@@ -46,7 +46,7 @@ grep -qx 'sudo rm -f /etc/apt/sources.list.d/github-cli.list' "$TEST_LOG" ||
 grep -qx 'sudo rm -f /etc/apt/keyrings/githubcli-archive-keyring.gpg' "$TEST_LOG" ||
   fail "the page's keyring goes with the page's source" "$(cat "$TEST_LOG")"
 [[ $(grep -n 'omarchy-pkg-repo-add' "$TEST_LOG" | cut -d: -f1) == 3 ]] ||
-  fail "the hand-made source goes before the repository is added" "$(cat "$TEST_LOG")"
+  fail "the hand-made source goes before GitHub's apt repository is added" "$(cat "$TEST_LOG")"
 pass "a source made by hand from GitHub's page is replaced"
 
 TEST_LIST=1 TEST_KEYRING_USED=1 run_install

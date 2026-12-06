@@ -16,7 +16,7 @@
 # repositories in Omarchy's plugin marketplace (registry.json of
 # github.com/omacom/omarchy-plugin-marketplace) pass to omarchy-pkg-add, omarchy-pkg-present,
 # omarchy-pkg-missing, Omarchy's AUR commands, or pacman, yay or paru -S, in their code, CI
-# workflows and messages (5575 cloned, 881 with such a line), plus the port's own list of
+# workflows and messages (5575 cloned, 881 with such a line), plus branch `oaxaca`'s own list of
 # renamed packages (PORT-REMOVALS.md). Each Ubuntu package was chosen by the files both
 # install (commands, shared libraries, Python modules), using Arch's core, extra and
 # multilib files databases and stonking's Contents-amd64, then checked by hand.

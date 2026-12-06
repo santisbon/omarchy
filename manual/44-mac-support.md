@@ -145,7 +145,7 @@ The Apple T2 Security Chip was introduced in 2017. The T2 chip was discontinued 
 
 On these models, the installer automatically sets up the patched `linux-t2` kernel, the T2 audio configuration, Apple's Broadcom Wi-Fi/Bluetooth firmware, and fan control via `t2fanrd`. The Touch Bar runs on the kernel's built-in Boot Camp-style support.
 
-> **Oaxaca: removed.** Macs with Apple's T2 chip are not supported: Omarchy sets them up with the out-of-tree `linux-t2` kernel from that kernel's own pacman repository, and the port removed that setup script, `install/hardware/apple/fix-t2.sh`.
+> **Oaxaca: removed.** Macs with Apple's T2 chip are not supported: Omarchy sets them up with the out-of-tree `linux-t2` kernel from that kernel's own pacman repository, and Oaxaca removed that setup script, `install/hardware/apple/fix-t2.sh`.
 
 #### iMac Retina 5K (2017)
 

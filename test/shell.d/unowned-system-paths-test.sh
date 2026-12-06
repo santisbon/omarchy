@@ -39,7 +39,7 @@ allowed = {
 }
 
 # The distro's build repository, santisbon/oaxaca, whose packages/*/debian
-# directories hold every install rule for the port's packages.
+# directories hold every install rule for Oaxaca's packages.
 distro_candidates = [
   root.parent / "oaxaca",
   root.parent / "mydistro",

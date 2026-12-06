@@ -5,7 +5,7 @@
 
 set -e
 
-# Omarchy preinstalls Docker Engine with its own setup, which the port leaves out (the distro's
+# Omarchy preinstalls Docker Engine with its own setup, which Oaxaca leaves out (the distro's
 # docs/6, choice 71). This follows Docker's "Install Docker Desktop on Ubuntu" page instead
 # (docs.docker.com/desktop/setup/install/linux/ubuntu/, read 2026-10-17). That page lists
 # Ubuntu 26.04 and 24.04; Docker's apt repository already publishes a stonking suite (26.10),

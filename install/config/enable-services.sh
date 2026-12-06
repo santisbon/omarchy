@@ -19,7 +19,7 @@ systemctl disable cups.service
 systemctl enable cups.socket cups.path
 systemctl enable avahi-daemon.service
 # Omarchy masks NetworkManager-wait-online.service here, so network-online.target
-# does not hold up boot. The port keeps Ubuntu's setup instead: network-manager's
+# does not hold up boot. Oaxaca keeps Ubuntu's setup instead: network-manager's
 # postinst enables the unit (the distro's docs/6, "Ubuntu's configuration").
 systemctl enable power-profiles-daemon.service
 systemctl enable sddm.service

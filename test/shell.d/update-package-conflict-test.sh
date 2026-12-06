@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Omarchy's version of this file tested how omarchy-update-system-pkgs-when-conflicted
-# handed a pacman package conflict back to the person at the terminal. The port
+# handed a pacman package conflict back to the person at the terminal. Branch oaxaca
 # deleted that handler with pacman. The case kept is the one about the upgrade
 # itself: an unattended update never waits on an answer.
 

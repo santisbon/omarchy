@@ -160,7 +160,7 @@ if capture_checker "$stdout" "$stderr" \
 else
   status=$?
 fi
-(( status == 0 )) || fail "update checker uses cached upstream state when fetch fails"
+(( status == 0 )) || fail "update checker uses the dev checkout's cached remote-branch state when fetch fails"
 grep -Fx 'omarchy-dev-checkout 1 new commit on origin/quattro' "$stdout" >/dev/null ||
   fail "update checker reports cached dev commits after a fetch failure" "$(cat "$stdout")"
 [[ ! -s $stderr ]] || fail "update checker keeps dev fetch failures quiet" "$(cat "$stderr")"

@@ -82,7 +82,7 @@ plymouth
 # package builds it in, Ubuntu splits it out. The Omarchy theme draws text with Image.Text(), and
 # without the plugin Plymouth's console viewer is never created and the script plugin of Ubuntu's
 # 24.004.60 snapshot crashes in script_lib_sprite_refresh (seen booting the live ISO on the Legion
-# laptop, 2026-10-11; fixed upstream on 2026-08-06 by a null check the snapshot predates).
+# laptop, 2026-10-11; fixed in Plymouth's own project on 2026-08-06 by a null check the snapshot predates).
 plymouth-label
 # pulseaudio-utils: pactl, which omarchy-audio-output-volume (the volume keys) and the other
 # audio commands call against PipeWire's PulseAudio server; Arch's libpulse ships pactl, Ubuntu
@@ -295,7 +295,7 @@ ca-certificates
 # tree-sitter-cli: a command-line preference (yt-dlp, removed with
 #   it, came back on 2026-10-14 for the Download Video extension; lazygit, btop, inxi,
 #   starship, zoxide and eza came back on 2026-10-16, listed above)
-# wf-recorder, libsecret-tools: nothing in the port calls them (unzip and whois came back 2026-10-16, listed above)
+# wf-recorder, libsecret-tools: nothing on branch `oaxaca` calls them (unzip and whois came back 2026-10-16, listed above)
 # evince: replaced by papers (above) (gnome-disk-utility, in the optional omarchy-desktop-apps package until 2026-10-16, is listed above; ffmpegthumbnailer is a dependency of omarchy-desktop)
 #
 # Omarchy v4.6.0's list, entries not listed above (2026-12-05):

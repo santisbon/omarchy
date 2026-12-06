@@ -10,7 +10,7 @@
 # (snapd itself is preinstalled for Install > Snap). Firefox comes from Mozilla's own apt
 # repository and Brave Origin from Brave's; Chromium has no vendor repository
 # for Ubuntu, so it comes from the xtradeb PPA on Launchpad, a community build
-# of upstream Chromium for each Ubuntu series, pinned below Ubuntu's archive so
+# of the Chromium project's source for each Ubuntu series, pinned below Ubuntu's archive so
 # that only packages the archive lacks come from it. Every URL below answered
 # on 2026-10-10.
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Omarchy's version of this file tested omarchy-update-system-pkgs-when-conflicted,
-# which moved files out of pacman's way and retried the upgrade. The port deleted
+# which moved files out of pacman's way and retried the upgrade. Branch oaxaca deleted
 # that handler with pacman: omarchy-update-system-pkgs now runs apt-get, which has
 # no retry. The case kept is the one about the upgrade itself: a clean upgrade
 # pays for nothing extra.

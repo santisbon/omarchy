@@ -1,14 +1,14 @@
-# What the port removed from Omarchy
+# What branch `oaxaca` removed from Omarchy
 
-This document lists every feature of Omarchy that the port does not have, why it was removed, whether that reason holds on Ubuntu, and what restoring it would take. The audit behind it was written on 2026-10-16, after three removals turned out to be wrong: the agent skills (deleted as Omarchy's contributing workflow, though seven of their nine files are help for users), the update snapshots (deleted with Limine, though only the boot menu needed Limine), and the launcher's handling of desktop ids that end in `.desktop`. Features restored since then are not in the sections about removals: they are listed once, in [Restored](#restored), at the end, with the choice that records each.
+This document lists every feature of Omarchy that branch `oaxaca` of `santisbon/omarchy` does not have, why it was removed, whether that reason holds on Ubuntu, and what restoring it would take. The audit behind it was written on 2026-10-16, after three removals turned out to be wrong: the agent skills (deleted as Omarchy's contributing workflow, though seven of their nine files are help for users), the update snapshots (deleted with Limine, though only the boot menu needed Limine), and the launcher's handling of desktop ids that end in `.desktop`. Features restored since then are not in the sections about removals: they are listed once, in [Restored](#restored), at the end, with the choice that records each.
 
-The port follows the rule the distro's Ubuntu base follows: nothing is installed and then removed. The port starts from a minimal base, Ubuntu's own configuration plus the parts of Omarchy the desktop needs to run, and adds each further Omarchy feature by a recorded choice that gives a reason that holds on Ubuntu. "Omarchy does it on Arch" is not such a reason by itself: some of Omarchy's fixes exist because of how Arch builds the system (mkinitcpio leaves modules out of the initramfs unless told; Ubuntu's initramfs-tools does not). Restoring an item below is such an addition: it is written for Ubuntu, recorded as a choice in the build repository's `docs/6 - omarchy-port.md`, and is not a revert of the commit that removed Omarchy's version.
+Branch `oaxaca` follows the rule the distro's Ubuntu base follows: nothing is installed and then removed. Branch `oaxaca` starts from a minimal base, Ubuntu's own configuration plus the parts of Omarchy the desktop needs to run, and adds each further Omarchy feature by a recorded choice that gives a reason that holds on Ubuntu. "Omarchy does it on Arch" is not such a reason by itself: some of Omarchy's fixes exist because of how Arch builds the system (mkinitcpio leaves modules out of the initramfs unless told; Ubuntu's initramfs-tools does not). Restoring an item below is such an addition: it is written for Ubuntu, recorded as a choice in the build repository's `docs/6 - omarchy-port.md`, and is not a revert of the commit that removed Omarchy's version.
 
 ## Terms
 
 Each entry uses only terms defined above it.
 
-### Omarchy and the port
+### Omarchy and branch `oaxaca`
 
 Omarchy is the Arch Linux desktop the Oaxaca distro follows, at its release tag `v4.6.0`. Branch `oaxaca` of `santisbon/omarchy` rewrites Omarchy for Ubuntu (`PORT.md`). The sections before [Left out of the merge of Omarchy v4.0.6](#left-out-of-the-merge-of-omarchy-v406) are the audit of branch `oaxaca` against `v4.0.4` and what was restored since; each section named for a merge covers what that Omarchy tag added and branch `oaxaca` leaves out. The distro's build repository, `santisbon/oaxaca`, packages it (`packages/desktop`) and holds the distro's design documents under `docs/`.
 
@@ -24,18 +24,18 @@ A numbered decision in one of the build repository's step documents. "docs/6" is
 
 - **Justified**: the reason for removing the feature holds.
 - **Replaced**: the distro does the same job another way, named in the row.
-- **Partial**: the reason does not hold for all of the feature: part of it can come back within the project's requirements (Secure Boot without a MOK, Ubuntu's signed GRUB and kernel, packages from Ubuntu's archive, vendor apt repositories, the Snap Store, Flathub or the distro's own apt repository), or it can come back another way.
+- **Partial**: the reason does not hold for all of the feature: part of it can come back within Oaxaca's requirements (Secure Boot without a MOK, Ubuntu's signed GRUB and kernel, packages from Ubuntu's archive, vendor apt repositories, the Snap Store, Flathub or the distro's own apt repository), or it can come back another way.
 
 Features whose reason did not hold at all were restored and are listed in [Restored](#restored).
 
 ## How the audit was done
 
-The deleted files are `git diff --name-status --diff-filter=D v4.0.4 oaxaca` on this branch: 321 files. The 106 migrations among them are covered in `migrations/README.md`; the deleted tests are listed in [Tests](#tests) below. The rest, 183 files, plus the 70 menu entries removed from `default/omarchy/omarchy-menu.jsonc`, the 97 package names that Omarchy's `install/omarchy-base.packages` has and the port's does not, and the features cut inside the 121 files both sides have, were read one by one against the reasons recorded in this repository's docs and the fork, and checked against stonking on Launchpad, the Snap Store (`snap info`), Flathub, vendor apt repositories, mainline Linux 7.3 and the live root filesystem built 2026-10-16.
+The deleted files are `git diff --name-status --diff-filter=D v4.0.4 oaxaca` on this branch: 321 files. The 106 migrations among them are covered in `migrations/README.md`; the deleted tests are listed in [Tests](#tests) below. The rest, 183 files, plus the 70 menu entries removed from `default/omarchy/omarchy-menu.jsonc`, the 97 package names that Omarchy's `install/omarchy-base.packages` has and branch `oaxaca`'s does not, and the features cut inside the 121 files both sides have, were read one by one against the reasons recorded in `santisbon/oaxaca`'s docs and in `santisbon/omarchy`, and checked against stonking on Launchpad, the Snap Store (`snap info`), Flathub, vendor apt repositories, mainline Linux 7.3 and the live root filesystem built 2026-10-16.
 
 ## What the audit found overall
 
-- **No commit says why anything was removed.** The commits that deleted the files, `ef4c9211` "Port Omarchy v4.0.4 to Ubuntu", `c304e943` "Trim pre-installed software", `4b680c26` "Remove features we provide through Ubuntu", `3c21fd64` "Don't customize firewall" and `963b196e`, have no message body. Every recorded reason is in docs/6, docs/1, docs/0, `PORT.md` or the comments in the port's package list.
-- **The preinstall trim rested on one choice.** docs/6 choice 15 ("nothing of Omarchy's taste") dropped Omarchy's command-line tools and preinstalled apps; neither the plan nor the policy has a rule about what to preinstall. Some of what went was basic (no `unzip`, no calculator, no system monitor), and some was still wired into the port's own files (the prompt, the `ls` and `cd` aliases, the debug report).
+- **No commit says why anything was removed.** The commits that deleted the files, `ef4c9211` "Port Omarchy v4.0.4 to Ubuntu", `c304e943` "Trim pre-installed software", `4b680c26` "Remove features we provide through Ubuntu", `3c21fd64` "Don't customize firewall" and `963b196e`, have no message body. Every recorded reason is in docs/6, docs/1, docs/0, `PORT.md` or the comments in branch `oaxaca`'s package list.
+- **The preinstall trim rested on one choice.** docs/6 choice 15 ("nothing of Omarchy's taste") dropped Omarchy's command-line tools and preinstalled apps; neither the plan nor the policy has a rule about what to preinstall. Some of what went was basic (no `unzip`, no calculator, no system monitor), and some was still wired into branch `oaxaca`'s own files (the prompt, the `ls` and `cd` aliases, the debug report).
 - **Removals were coupled to Limine and Snapper wholesale.** Snapshots, the factory reset and two ASUS display fixes went because Omarchy delivered them through Limine or Snapper, though the feature itself works with GRUB and Timeshift.
 - **Reasons that expired were not revisited.** Brave and Edge went as "proprietary builds replaced by open counterparts" and stayed gone after Chrome and VS Code came back; the `ic`/`ix`/`icx` aliases stayed gone after tmux came back.
 - **Some "Ubuntu's configuration" removals dropped a reason specific to this desktop.** Wi-Fi power save, the SSH keepalive and the out-of-memory killer's scope had such reasons.
@@ -80,7 +80,7 @@ The deleted files are `git diff --name-status --diff-filter=D v4.0.4 oaxaca` on 
 | Omarchy's own apps try, omawrite (with its Super+Shift+W binding), omacut and omacalc | the distro's maintainer's decision (2026-10-16, docs/6 choice 80): none has a release build to install without a package of the distro's own (try needs Ruby, which choice 71 keeps out), and GNOME Calculator replaced omacalc (choice 47) |
 | The six Nerd Font installers (Install > Style > Font) and `omarchy-install-font` | the distro's maintainer's decision (2026-10-16, docs/6 choice 72): nothing in Omarchy uses these fonts by name; Style > Font already offers the image's monospace fonts, and its one Nerd Font, JetBrains Mono, carries the icon glyphs |
 | OpenClaw: installer, remover, CLI installer, launcher, onboarding, and its branches in `omarchy-default-agent` and `omarchy-agent` (`omarchy default agent openclaw`) | the distro's maintainer's decision (2026-10-16, docs/6 choice 73); Omarchy installs it from its own npm-based package |
-| The PHP development environment (Install and Remove > Development > PHP, with PHP, Laravel and Symfony, and the Symfony branches of `omarchy-install-dev-env` and `-remove-dev-env`) | nothing in the desktop uses PHP; Symfony was removed with the port, PHP and Laravel by the distro's maintainer's decision (2026-10-16, docs/6 choice 41) |
+| The PHP development environment (Install and Remove > Development > PHP, with PHP, Laravel and Symfony, and the Symfony branches of `omarchy-install-dev-env` and `-remove-dev-env`) | nothing in the desktop uses PHP; Symfony was removed when branch `oaxaca` was first ported to Ubuntu, PHP and Laravel by the distro's maintainer's decision (2026-10-16, docs/6 choice 41) |
 
 ## System, install and hardware files
 
@@ -129,7 +129,7 @@ The 92 files deleted under `install/`, `etc/` and `default/` went in four port c
 
 ## Packages dropped from the base list
 
-Omarchy's `install/omarchy-base.packages` (v4.0.4) names 97 packages that the port's list did not have when the audit was written. The port's commits that removed them, `ef4c9211` ("Port Omarchy v4.0.4 to Ubuntu") and `c304e943` ("Trim pre-installed software"), have empty message bodies; the recorded reasons are the comments in the port's package list and docs/6, "Core and apps" and choice 15 ("nothing of Omarchy's taste"). Neither the plan nor the policy has a rule about what to preinstall, so the trim rested on choice 15 alone.
+Omarchy's `install/omarchy-base.packages` (v4.0.4) names 97 packages that branch `oaxaca`'s list did not have when the audit was written. Branch `oaxaca`'s commits that removed them, `ef4c9211` ("Port Omarchy v4.0.4 to Ubuntu") and `c304e943` ("Trim pre-installed software"), have empty message bodies; the recorded reasons are the comments in branch `oaxaca`'s package list and docs/6, "Core and apps" and choice 15 ("nothing of Omarchy's taste"). Neither the plan nor the policy has a rule about what to preinstall, so the trim rested on choice 15 alone.
 
 ### Renamed for Ubuntu or provided another way (no loss)
 
@@ -171,18 +171,18 @@ Omarchy's `install/omarchy-base.packages` (v4.0.4) names 97 packages that the po
 | kernel-modules-hook | an Arch pacman hook; Ubuntu keeps old kernel packages installed |
 | inetutils | `hostname` and `iputils-ping` cover what is used |
 | tzupdate | not in stonking; Calamares guesses the timezone itself |
-| ufw-docker | not in stonking, and not needed for what the port offers: ufw-docker works around Docker Engine's own firewall rules on the host, which Docker's "Packet filtering and firewalls" page says divert published ports "before it reaches the `INPUT` and `OUTPUT` chains that ufw uses"; Omarchy's Docker Engine stays out (choice 71). Docker Desktop (choice 85) does not have that problem: Docker's "Networking on Docker Desktop" page (read 2026-10-17) says Docker Desktop "runs the Docker Engine inside a lightweight Linux virtual machine", that for a published port its "backend process listens on the specified host port" and forwards the connection into the VM, and that "Host firewalls can permit or deny inbound connections"; its how-tos page adds that the `docker0` bridge "is actually within the virtual machine". A published port is therefore an ordinary listening socket on the host, which ufw filters like any other; not yet tested on Oaxaca |
+| ufw-docker | not in stonking, and not needed for what Oaxaca offers: ufw-docker works around Docker Engine's own firewall rules on the host, which Docker's "Packet filtering and firewalls" page says divert published ports "before it reaches the `INPUT` and `OUTPUT` chains that ufw uses"; Omarchy's Docker Engine stays out (choice 71). Docker Desktop (choice 85) does not have that problem: Docker's "Networking on Docker Desktop" page (read 2026-10-17) says Docker Desktop "runs the Docker Engine inside a lightweight Linux virtual machine", that for a published port its "backend process listens on the specified host port" and forwards the connection into the VM, and that "Host firewalls can permit or deny inbound connections"; its how-tos page adds that the `docker0` bridge "is actually within the virtual machine". A published port is therefore an ordinary listening socket on the host, which ufw filters like any other; not yet tested on Oaxaca |
 | aether | Omarchy's theme designer; not in stonking, and its repository has no licence, so it cannot be redistributed |
 | python-poetry-core | nothing uses it (the list's recorded reason, "dev-env installs them via mise", is wrong: dev-env does not) |
 | dotnet-runtime | Omarchy shipped it for Pinta; justified only if Pinta comes from Flathub, which bundles .NET (the recorded reason is wrong too) |
 | qemu-user-static-binfmt | for multi-architecture builds with Omarchy's Docker Engine, which stays out (docs/6 choice 71) |
-| ruby | Omarchy ships a base Ruby on purpose (upstream `b7989ac8`); the distro's maintainer chose not to restore it (2026-10-16, docs/6 choice 71) |
+| ruby | Omarchy ships a base Ruby on purpose (Omarchy commit `b7989ac8`); the distro's maintainer chose not to restore it (2026-10-16, docs/6 choice 71) |
 | Pinta, Moonlight | Omarchy's preinstalled apps (Flathub here); the distro's maintainer chose not to restore them (2026-10-16, docs/6 choice 71) |
 | LibreOffice (preinstalled) | the distro's maintainer chose not to restore it (2026-10-16, docs/6 choice 71); Install > Productivity > LibreOffice installs Canonical's snap on demand. The menu entry used Flathub's build first (The Document Foundation's, 2026-10-14) and moved to the Snap Store on 2026-10-15 because, on the laptop, Flathub's build drew most toolbar icons nearly invisible on the dark theme and opened its Save dialog larger than the screen; the snap showed neither (docs/6 choice 31) |
 | omarchy-nvim, with lua5.1, luarocks and tree-sitter-cli | Omarchy's LazyVim configuration for Neovim; the distro's maintainer chose not to restore it (2026-10-16, docs/6 choice 71); Neovim is preinstalled with its own defaults |
 | libpq-dev, libmariadb-dev | headers for Rails' PostgreSQL and MySQL drivers in Omarchy's dev-env ruby; the distro's maintainer chose not to restore it (2026-10-16, docs/6 choice 71) |
 
-## Features cut inside files the port kept
+## Features cut inside files branch `oaxaca` kept
 
 | Feature | Where | What it did | Removed because | Checked facts | Verdict |
 |---|---|---|---|---|---|
@@ -196,9 +196,9 @@ Omarchy's `install/omarchy-base.packages` (v4.0.4) names 97 packages that the po
 
 ## Tests
 
-On 2026-10-16 the 62 shell test files that failed on this branch were sorted (`PORT.md`, "Tests"): a test of something the port deleted was deleted, a test of Arch behavior in a script the port kept was rewritten for the port's behavior. All of these are **Justified**: each tested a removal recorded above or in `migrations/README.md`.
+On 2026-10-16 the 62 shell test files that failed on this branch were sorted (`PORT.md`, "Tests"): a test of something branch `oaxaca` deleted was deleted, a test of Arch behavior in a script branch `oaxaca` kept was rewritten for the Ubuntu behavior of branch `oaxaca`. All of these are **Justified**: each tested a removal recorded above or in `migrations/README.md`.
 
-Deleted test files, each with what it tested and the port commit that deleted it (tests that came back with their feature are listed in [Restored](#restored)). The rows for `c304e943` (Trim pre-installed software) and `4b680c26` (Remove features we provide through Ubuntu) are tests those two commits deleted with their features on 2026-10-10, before the sort; they were added to this table on 2026-10-19:
+Deleted test files, each with what it tested and the commit on branch `oaxaca` that deleted it (tests that came back with their feature are listed in [Restored](#restored)). The rows for `c304e943` (Trim pre-installed software) and `4b680c26` (Remove features we provide through Ubuntu) are tests those two commits deleted with their features on 2026-10-10, before the sort; they were added to this table on 2026-10-19:
 
 | Test file | What it tested | Deleted by |
 |---|---|---|
@@ -223,18 +223,18 @@ Deleted test files, each with what it tested and the port commit that deleted it
 | `docker-group-migration-test.sh` | migration `1787580187` (takes the user out of the docker group) and `omarchy-remove-security-sudoless-docker`, deleted with Docker Engine (above) | `c304e943` (Trim pre-installed software) |
 | `sudo-docker-test.sh` | `omarchy-sudo-docker`, which tells Omarchy's Docker commands whether to prefix `sudo`; deleted with Docker Engine (above) | `c304e943` |
 | `sudoless-docker-toggle-test.sh` | `omarchy-setup-security-sudoless-docker` and `omarchy-remove-security-sudoless-docker`, deleted with Docker Engine (above) | `c304e943` |
-| `sudoless-docker-posture-test.sh` | that the factory reset's `user_groups` never grants docker and keeps input only with ydotool, with Arch's `pacman -Qq` stubbed, and that `omarchy-upgrade-to-quattro` (Upgrade to Quattro, above) never grants docker; the `user_groups` cases, rewritten for the port's `omarchy-provision-owner`, are in `factory-reset-test.sh` | `c304e943` |
+| `sudoless-docker-posture-test.sh` | that the factory reset's `user_groups` never grants docker and keeps input only with ydotool, with Arch's `pacman -Qq` stubbed, and that `omarchy-upgrade-to-quattro` (Upgrade to Quattro, above) never grants docker; the `user_groups` cases, rewritten for branch `oaxaca`'s `omarchy-provision-owner`, are in `factory-reset-test.sh` | `c304e943` |
 | `preinstalls-test.sh` | that `omarchy-install-preinstalls` and `omarchy-remove-preinstalls` cover the same packages, all in `install/omarchy-base.packages`; deleted with the preinstalls toggle (above) | `c304e943` |
 | `tmux-alert-removal-migration-test.sh` | migration `1785189600`, which removed Omarchy's tmux alert by restoring the shipped tmux configuration and reloading tmux once | `c304e943` |
 | `windows-vm-test.sh`, `windows-vm-compose-test.sh` | `omarchy-windows-vm` and its Docker Compose file writer; deleted with the Windows VM (above) | `c304e943` |
-| `dns-sudoers-test.sh` | the sudoers rule `etc/sudoers.d/omarchy-dns` and `omarchy-dns`'s use of it; the port's `omarchy-dns` sets DNS as the user through nmcli and D-Bus with no sudoers rule (The DNS and timezone sudoers rules, above), and the distro's boot test checks the DNS helper in a running system (`dns provider`, `dns reset`, `dns sudoers rule: 0`) | `4b680c26` (Remove features we provide through Ubuntu) |
+| `dns-sudoers-test.sh` | the sudoers rule `etc/sudoers.d/omarchy-dns` and `omarchy-dns`'s use of it; branch `oaxaca`'s `omarchy-dns` sets DNS as the user through nmcli and D-Bus with no sudoers rule (The DNS and timezone sudoers rules, above), and the distro's boot test checks the DNS helper in a running system (`dns provider`, `dns reset`, `dns sudoers rule: 0`) | `4b680c26` (Remove features we provide through Ubuntu) |
 | `network-manager-transition-test.sh` | that `omarchy-dns` no longer restarts systemd-networkd, `install/hardware/network.sh`'s removal of archinstall's systemd-networkd state, and migration `1782002156`; Ubuntu's desktop has no networkd state to retire, and the distro's boot test covers `omarchy-dns` | `4b680c26` |
 
 Test cases deleted from files that stay: the OpenClaw cases in `default-agent-test.sh` (the launcher branch) and `remove-ai-test.sh` (the remover), and the `omarchy-install-font` cases in `desktop-entry-launch-test.sh` (2026-10-16, docs/6 choices 72 and 73); Bluetooth's `bt-agent.service` (`4b680c26`); migrations `1787515927`, `1787815267`, `1788724825`, `1785617047`, `1788577553`, `1785846769` (`46dc3cdc`); `omarchy-remove-preinstalls` (`c304e943`); the OpenClaw installer, the Zed and Heroic installers, Omarchy's CUPS hardening, the update's file- and package-conflict handler and its keyring and AUR steps, the hibernation setup, Remove > AI, and the omarchy-dev package channel (all `ef4c9211`).
 
 ## Broken references and leftovers
 
-Things in the port that call something deleted, or ship without the feature they served. Fixed ones are in [Restored](#restored); the one left is `install/omarchy-other.packages` (Arch package names, read by nothing). (`omarchy-theme-set-t3code`, listed here before, is called by `omarchy-theme-set` and themes T3 Code when it is installed another way, as Helix's template does for Helix.)
+Things on branch `oaxaca` that call something deleted, or ship without the feature they served. Fixed ones are in [Restored](#restored); the one left is `install/omarchy-other.packages` (Arch package names, read by nothing). (`omarchy-theme-set-t3code`, listed here before, is called by `omarchy-theme-set` and themes T3 Code when it is installed another way, as Helix's template does for Helix.)
 
 ## Restored
 
@@ -253,7 +253,7 @@ Every feature added back since the audit, with the choice in docs/6 that records
 | `ic`, `ix`, `icx` aliases | `tdl c`, `tdl cx`, `tdl c cx` | 50 |
 | The Download Video host's test | `test/shell.d/chromium-ytdlp-test.sh`, unchanged from v4.0.4 (26 cases), on 2026-10-19; the host (`omarchy-chromium-ytdlp-host`) and its installer came back on 2026-10-14 without it | 20 |
 | 1Password's Chromium extension | written and removed with 1Password | 52 |
-| Fingerprint skipped while the lid is closed | the port's own pam-auth-update profile, `omarchy-fprintd`: Ubuntu's line with Omarchy's `pam_exec` gate in front | 53 |
+| Fingerprint skipped while the lid is closed | branch `oaxaca`'s own pam-auth-update profile, `omarchy-fprintd`: Ubuntu's line with Omarchy's `pam_exec` gate in front | 53 |
 | DNS for networks joined later | NetworkManager's global DNS over D-Bus as well as the profiles, granted by a polkit rule | 54 |
 | ASUS Panther Lake display options | `xe.enable_dpcd_backlight=1` (B9406, UX5406AA) and `xe.enable_panel_replay=0` (B9406) in `/etc/modprobe.d`, on the same DMI match; need on Ubuntu not verified | 55 |
 | Intel video acceleration | `libmfx-gen1.2` (Quick Sync) or `i965-va-driver` (GMA-era GPUs), by GPU, at install | 56 |
@@ -269,7 +269,7 @@ Every feature added back since the audit, with the choice in docs/6 that records
 | Dell XPS haptic touchpad | `packages/dell-xps-touchpad-haptics` in the build repository, installed on the detector's match; Hardware > Touchpad Haptics | 66 |
 | Framework 16 keyboard lighting | `packages/qmk-hid` in the build repository, installed by `framework16.sh` | 67 |
 | ASUS ROG tools and the Hybrid GPU toggle | `packages/asusctl` (6.5.0, from `github.com/OpenGamingCollective/asusctl`) and `packages/supergfxctl` (5.2.7); `asus-rog.sh`, `omarchy-hw-hybrid-gpu`, `omarchy-toggle-hybrid-gpu`, `force-igpu`, the start delay and their tests (`hw-hybrid-gpu-test.sh`, `hybrid-gpu-test.sh`); Hybrid GPU shows only on ASUS ROG laptops with two GPUs, and the scripts call `gnutimeout` | 68 |
-| mise | preinstalled from mise's own apt repository (`mise.jdx.dev/deb`) by the distro's image build, so apt updates it, as Omarchy preinstalls it; the port's own menu entry and on-demand installer (`omarchy-mise-ensure`) are gone, so the commands that use mise are Omarchy's again | 69 |
+| mise | preinstalled from mise's own apt repository (`mise.jdx.dev/deb`) by the distro's image build, so apt updates it, as Omarchy preinstalls it; branch `oaxaca`'s own menu entry and on-demand installer (`omarchy-mise-ensure`) are gone, so the commands that use mise are Omarchy's again | 69 |
 | A disk usage tool | Disktree, Omarchy v4.5.0's graphical disk treemap in place of dua-cli and its Disk Usage launcher, from the distro's apt repository (`packages/disktree`); Omarchy's migration `1791345484` removes the Disk Usage launcher from users' homes | 70 |
 | Heroic Games Launcher | Install and Remove > Gaming > Heroic (Epic Games), Omarchy's menu lines, from Flathub's verified `com.heroicgameslauncher.hgl` instead of Omarchy's repository; the remover deletes the app's data and `~/Games/Heroic`, as Omarchy's does | 75 |
 | Minecraft | Install and Remove > Gaming > Minecraft, Omarchy's menu lines and remover; the installer downloads Mojang's own `Minecraft.deb` and installs it with apt, after the distro's `oaxaca-gdk-pixbuf-compat`, which provides the GdkPixbuf library's old package name that Mojang's package still depends on and Ubuntu no longer provides | 76 |
@@ -278,14 +278,14 @@ Every feature added back since the audit, with the choice in docs/6 that records
 | herdr and cliamp | Install and Remove > Development > Herdr and > Service > cliamp, installed per user through mise (`mise use -g`, both in mise's registry, from their own release binaries); Omarchy's bindings (Super+Ctrl+Return, Super+Ctrl+K, Super+Shift+Alt+M) and the `h` alias, and the kept herdr helpers are used again | 80 |
 | Learn > Herdr | Omarchy's menu line, which lists herdr's key bindings (`omarchy-menu-herdr-keybindings`), shown only when herdr is installed | 80 |
 | Wireless regulatory domain | `install/hardware/set-wireless-regdom.sh`: the country of the timezone chosen at install, written as `options cfg80211 ieee80211_regdom=XX` to `/etc/modprobe.d/omarchy-wireless-regdom.conf` instead of Arch's `/etc/conf.d/wireless-regdom`; a Wi-Fi card that manages its own regulatory domain, such as Intel's, ignores it | 82 |
-| OBS Studio | Install and Remove > Productivity > OBS Studio, from Flathub's `com.obsproject.Studio`, one of the OBS project's two official channels (its PPA has no build for this Ubuntu release); Omarchy preinstalls it, the port offers it instead. Omarchy's window rule for `com.obsproject.Studio` was kept and matches the Flatpak | 83 |
-| Xournal++ and Kdenlive | Install and Remove > Productivity > Xournal++ and > Kdenlive, from Flathub's `com.github.xournalpp.xournalpp` (verified, the Xournal++ team's) and `org.kde.kdenlive` (verified, KDE's), each an official channel its project names; Omarchy preinstalls both, the port offers them instead. Omarchy's `config/xournalpp/settings.xml` (dark mode forced) is not restored; Omarchy's window rule for `org.kde.kdenlive` was kept and matches the Flatpak | 84 |
+| OBS Studio | Install and Remove > Productivity > OBS Studio, from Flathub's `com.obsproject.Studio`, one of the OBS project's two official channels (its PPA has no build for this Ubuntu release); Omarchy preinstalls it, Oaxaca offers it instead. Omarchy's window rule for `com.obsproject.Studio` was kept and matches the Flatpak | 83 |
+| Xournal++ and Kdenlive | Install and Remove > Productivity > Xournal++ and > Kdenlive, from Flathub's `com.github.xournalpp.xournalpp` (verified, the Xournal++ team's) and `org.kde.kdenlive` (verified, KDE's), each an official channel its project names; Omarchy preinstalls both, Oaxaca offers them instead. Omarchy's `config/xournalpp/settings.xml` (dark mode forced) is not restored; Omarchy's window rule for `org.kde.kdenlive` was kept and matches the Flatpak | 84 |
 | Docker, as Docker Desktop | Install and Remove > Development > Docker Desktop, following Docker's "Install Docker Desktop on Ubuntu" page: gnome-terminal from Ubuntu's universe component (the page asks for it outside GNOME), Docker's apt repository (`download.docker.com/linux/ubuntu`, stonking suite, stable component) for the `docker-ce-cli` dependency, Docker's `docker-desktop-amd64.deb` installed with apt, and the user added to the kvm group; the remover follows Docker's uninstall page and drops Docker's repository unless Docker Engine (`docker-ce`) is installed. Omarchy's own Docker (preinstalled Docker Engine, its daemon setup, sudoless Docker, the Docker databases, the Docker TUI) stays out (choice 71) | 85 |
 | Omarchy's AUR commands, as stand-ins | `omarchy-pkg-aur-add` and `-install` say that the distro installs software with apt and change nothing, and `-accessible` answers no, so plugins written for Omarchy that call them fail clearly; part of the compatibility with Omarchy's plugins and themes, with the `omarchy-*` links, the kept internal names, and stand-ins for `pacman`, `yay`, `paru` and `makepkg` | 86 |
 | The PATH for `ssh host command` | `install/config/ssh-command-path.sh` appends mise's shims and `~/.local/bin` to PAM's PATH in `/etc/security/pam_env.conf` (`PATH DEFAULT=${PATH}:...`, after Ubuntu's PATH from `/etc/environment`, where Omarchy's line set a PATH without `/usr/sbin`, `/sbin` and `/bin`), so commands run over SSH find the tools installed through mise; `oaxaca-config`'s postinst adds the line once on existing installs | 91 |
-| Obsidian | Install and Remove > Productivity > Obsidian, from Obsidian's own snap (`obsidian`, publisher `obsidianmd`, classic confinement), one of the Linux downloads Obsidian's site links; Super+Shift+O (`omarchy-launch-obsidian`: Obsidian's window, the snap, or its installer) and the theme sync (`omarchy-theme-set-obsidian`, in `omarchy-theme-set`'s list again). Omarchy preinstalls it, the port offers it instead. `config/obsidian/user-flags.conf` stays out: the Arch package's wrapper reads it, and the snap has no such wrapper | 97 |
+| Obsidian | Install and Remove > Productivity > Obsidian, from Obsidian's own snap (`obsidian`, publisher `obsidianmd`, classic confinement), one of the Linux downloads Obsidian's site links; Super+Shift+O (`omarchy-launch-obsidian`: Obsidian's window, the snap, or its installer) and the theme sync (`omarchy-theme-set-obsidian`, in `omarchy-theme-set`'s list again). Omarchy preinstalls it, Oaxaca offers it instead. `config/obsidian/user-flags.conf` stays out: the Arch package's wrapper reads it, and the snap has no such wrapper | 97 |
 | Learn > Omarchy | `learn.omarchy`, as in Omarchy's menu; the build points it at the distro's manual site (`DISTRO_MANUAL_URL`, through `port/rename.sh`), where the manual from this branch's `manual/` is published with Oaxaca's notes, so the label reads Learn > Oaxaca | 102 |
-| The FIDO2 key and the fingerprint reader for sudo and polkit only | the first line of the port's `omarchy-u2f` and `omarchy-fprintd` pam-auth-update profiles skips the key and the reader for every service except `sudo`, `sudo-i` and `polkit-1`, the services Omarchy's scripts edit, so the login screen keeps asking for the password | 103 |
+| The FIDO2 key and the fingerprint reader for sudo and polkit only | the first line of branch `oaxaca`'s `omarchy-u2f` and `omarchy-fprintd` pam-auth-update profiles skips the key and the reader for every service except `sudo`, `sudo-i` and `polkit-1`, the services Omarchy's scripts edit, so the login screen keeps asking for the password | 103 |
 
 ## Left out of the merge of Omarchy v4.0.6
 
@@ -295,21 +295,21 @@ The branch merged Omarchy's `v4.0.6` tag on 2026-10-22: the 49 commits from `v4.
 | What | Omarchy's commits | Why it is left out |
 |---|---|---|
 | Hermes installed through Hermes Desktop's installer into `~/.hermes`, and the migration that retires the Hermes mise built | `4fd781d5`, `c13da44c` | The new `omarchy-install-hermes-cli` installs Omarchy's Arch package `hermes-desktop` and runs its `/usr/share/hermes-desktop/install.sh`; neither exists for Ubuntu, so choosing Hermes as the default agent would fail, and the migration would remove the Hermes that works. The branch keeps v4.0.4's Hermes through mise (`omarchy-install-hermes-cli`, `omarchy-default-agent`, `omarchy-agent`, `omarchy-theme-set-hermes`, `install/user/mise.sh`, `manual/17-ai.md` and their tests as they were). |
-| OpenClaw's move to a self-updating install, and its migrations | `c13da44c`, `907f1868`, `237f1b40` | The port removed OpenClaw. |
+| OpenClaw's move to a self-updating install, and its migrations | `c13da44c`, `907f1868`, `237f1b40` | Branch `oaxaca` removed OpenClaw. |
 | Omarchy's package repository priority, the keyring refresh, the Limine console fix and the non-Latin `vconsole.conf` initramfs fix, with their migrations and tests | `e4ba01a7`, `551f35f0`, `27743133`, `92299248`, `048f9220`, `8864d97e`, `1ee5ebac` | pacman, Limine and mkinitcpio, which Ubuntu does not use. |
 | The Dell XPS 13 Panther Lake (DX13260) speaker firmware | `2846a7da`, `09b4d4a2` | `linux-firmware-cirrus-dx13260` is Omarchy's own package; Ubuntu's archive has no package of that name, so the install, and the migration with it, would fail. |
-| The Apple T2 firmware fetcher | `1c42580e` | The port removed `install/hardware/apple/fix-t2.sh`. |
-| The remote Neovim clipboard repair | `2b9ed8ca` | The repaired file comes from Omarchy's Neovim configuration, `omarchy-nvim`, which the port does not install. |
+| The Apple T2 firmware fetcher | `1c42580e` | Branch `oaxaca` removed `install/hardware/apple/fix-t2.sh`. |
+| The remote Neovim clipboard repair | `2b9ed8ca` | The repaired file comes from Omarchy's Neovim configuration, `omarchy-nvim`, which Oaxaca does not install. |
 | The RetroArch database in the remove list | `9f4d40a8` | Ubuntu has no `libretro-database` package. |
 
 Changed on the way in, rather than left out:
 
-- **The account scrub of a factory reset** (`4b7bb8f3`): the port's own `scrub_accounts_and_identity` takes Omarchy's two fixes, replacing root's password hash instead of only locking it, and deleting the backups of the account files (`/etc/shadow-` and the others) that keep removed users' hashes.
+- **The account scrub of a factory reset** (`4b7bb8f3`): branch `oaxaca`'s own `scrub_accounts_and_identity` takes Omarchy's two fixes, replacing root's password hash instead of only locking it, and deleting the backups of the account files (`/etc/shadow-` and the others) that keep removed users' hashes.
 - **The SSH firewall cleanup** (`afcea4ba`): Ubuntu's `openssh-server` names its ufw app profile `OpenSSH`, not `SSH`, and the two app-profile deletions tolerate a missing profile.
-- **The hybrid NVIDIA video fix** (`77d5ab8d`): `nvidia.lua` keeps the port's `OMARCHY_GPU_OFFLOAD` guard around Omarchy's display-GPU check, and the migration asks for a reboot only in a session without that variable.
-- **Browser launching** (`3d1d4567`, `652e8c48`, `94a8fbc2`): `omarchy-launch-webapp` keeps the port's fallback to any installed Chromium-family browser around Omarchy's handoff to the running browser; `omarchy-remove-browser` keeps the port's browsers and deletes the new `omarchy.json` policy file with each.
-- **The `--` before package names** (`aeb551cf`): the port's `apt-get install` and `dpkg-query` calls take it, and `command-operand-boundaries-test.sh` checks them instead of pacman and yay.
-- **The mise PATH fix** (`6ae40920`) was already on the branch, taken ahead of the merge; its migration keeps the port's check for a missing mise.
+- **The hybrid NVIDIA video fix** (`77d5ab8d`): `nvidia.lua` keeps branch `oaxaca`'s `OMARCHY_GPU_OFFLOAD` guard around Omarchy's display-GPU check, and the migration asks for a reboot only in a session without that variable.
+- **Browser launching** (`3d1d4567`, `652e8c48`, `94a8fbc2`): `omarchy-launch-webapp` keeps branch `oaxaca`'s fallback to any installed Chromium-family browser around Omarchy's handoff to the running browser; `omarchy-remove-browser` keeps branch `oaxaca`'s browsers and deletes the new `omarchy.json` policy file with each.
+- **The `--` before package names** (`aeb551cf`): branch `oaxaca`'s `apt-get install` and `dpkg-query` calls take it, and `command-operand-boundaries-test.sh` checks them instead of pacman and yay.
+- **The mise PATH fix** (`6ae40920`) was already on the branch, taken ahead of the merge; its migration keeps branch `oaxaca`'s check for a missing mise.
 
 ## Left out of the merge of Omarchy v4.5.0
 
@@ -328,9 +328,9 @@ The branch merged Omarchy's `v4.5.0` tag in November 2026. These parts of it are
 | The Elgato Cam Link 4K relay | Its kernel module is built by DKMS, which conflicts with Secure Boot without a MOK. |
 | Apple Silicon, ARM, Snapdragon, NVIDIA N1X and DGX Spark support, and the Dell XPS 13 Panther Lake and ASUS ProArt P14 audio packages | The distro builds for amd64, and Ubuntu's archive has none of these packages. |
 | Limine, the kernel menu (Update > Kernel), release channels, `omarchy-update-pacman`, `omarchy-update-boot` and the keyring refresh | Arch tools; the distro boots with GRUB and updates with apt. |
-| The menu's cached list of installed packages | The cache reads pacman's database; the port's prelude asks `dpkg-query`. |
+| The menu's cached list of installed packages | The cache reads pacman's database; branch `oaxaca`'s prelude asks `dpkg-query`. |
 | Sudoless Docker and Lazydocker | Docker is not preinstalled (docs/6, choice 71). |
-| OpenClaw, T3 Code and Hermes Desktop installers and removers | The port removed them (see the commands section above). |
+| OpenClaw, T3 Code and Hermes Desktop installers and removers | Branch `oaxaca` removed them (see the commands section above). |
 | `ntp.omarchy.org` and Omarchy's connectivity endpoint | The distro's maintainer keeps Ubuntu's defaults for the clock and the connectivity check. |
 | The migrations for all of the above, and for machines no Oaxaca install ever was | `migrations/README.md` |
 
@@ -338,7 +338,7 @@ Tests of those features are gone with them, including whole files for removed sc
 
 Changed on the way in, rather than left out:
 
-- **Keyboard layouts:** Setup > Typing > Keyboard Layouts is Omarchy's picker, in place of the port's. It saves layouts and variants to `~/.config/omarchy/keyboard-layouts`, and `default/hypr/keyboard.lua` and `default/input-methods/configure.py` read the system's layout from `/etc/default/keyboard`. The model and options stay the system's, so a switching key saved by the port's picker no longer applies; a migration moves the layouts.
+- **Keyboard layouts:** Setup > Typing > Keyboard Layouts is Omarchy's picker, in place of branch `oaxaca`'s. It saves layouts and variants to `~/.config/omarchy/keyboard-layouts`, and `default/hypr/keyboard.lua` and `default/input-methods/configure.py` read the system's layout from `/etc/default/keyboard`. The model and options stay the system's, so a switching key saved by branch `oaxaca`'s picker no longer applies; a migration moves the layouts.
 - **Dictation:** `omarchy-install-dictation-superwhisper` asks first, because its package downloads Superwhisper from the vendor, and has no background mode, because Superwhisper is not preinstalled. A migration removes Voxtype from systems that have it and leaves the user's settings and models.
 - **Captive portal:** the network panel opens `http://connectivity-check.ubuntu.com/`, the address that Ubuntu's `network-manager-config-connectivity-ubuntu`, preinstalled, turns NetworkManager's check on against.
 

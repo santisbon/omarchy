@@ -3,13 +3,13 @@
 How `omarchy/` is organized and where everything ends up on an installed
 system.
 
-> **On this branch (the Ubuntu port):** this page is Omarchy's map for its two
-> Arch packages, kept as the reference the port follows. The port builds four
+> **On branch `oaxaca` of `santisbon/omarchy`, rewritten for Ubuntu:** this page is Omarchy's map for its two
+> Arch packages, kept as the reference branch `oaxaca` follows. Oaxaca's packaging builds four
 > Debian packages instead (`oaxaca-tools`, `oaxaca-shell`, `oaxaca-themes`,
 > `oaxaca-config`), laid out by `packages/desktop/debian/install-tree.sh.in` in
 > the distro's build repository, which follows Omarchy's two recipes file for
 > file and lists its differences in its header comment. These paths named below
-> are not on this branch, because the port has no Limine, mkinitcpio, Snapper,
+> are not on this branch, because Oaxaca has no Limine, mkinitcpio, Snapper,
 > pacman or etc-overrides: `etc/mkinitcpio.conf.d/`, `etc/limine-entry-tool.d/`,
 > `default/limine/`, `default/snapper/`, `default/libalpm/`,
 > `default/security/`, `default/sddm/hyprland.lua`,

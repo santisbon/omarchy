@@ -17,7 +17,7 @@ install_node() {
 }
 
 # A C compiler, make and the C library headers (build-essential). Ubuntu's base install for this
-# distro has none (the port dropped build-essential with Omarchy's command-line preferences), but
+# distro has none (Oaxaca dropped build-essential with Omarchy's command-line preferences), but
 # these environments need one: Rust links through cc; opam builds the OCaml compiler from source;
 # mise compiles Erlang and Ruby from source where no precompiled build exists (mise's Erlang and
 # Ruby pages); and gems, npm modules and Python packages with native code compile on install,

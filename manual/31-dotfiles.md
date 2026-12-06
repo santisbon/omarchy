@@ -50,7 +50,7 @@ The `post-update` hook runs as your user while `omarchy update`'s sudo authoriza
 
 Each of those directories already holds a `.sample` file showing the shape of a hook — drop the `.sample` from the name to put it to work. To install a script you've written elsewhere, use `omarchy hook install post-boot ~/my-hook`, which copies it in and makes it executable.
 
-> **Oaxaca: removed.** Omarchy has a sixth hook, `pre-refresh-pacman`, which runs before `omarchy refresh pacman` re-syncs the pacman configuration. Oaxaca installs software with apt and has neither the `omarchy refresh pacman` command nor that hook, so the port took the hook's row out of the table above.
+> **Oaxaca: removed.** Omarchy has a sixth hook, `pre-refresh-pacman`, which runs before `omarchy refresh pacman` re-syncs the pacman configuration. Oaxaca installs software with apt and has neither the `omarchy refresh pacman` command nor that hook, so the hook's row is not in the table above.
 
 ### Adding your own menu entries
 

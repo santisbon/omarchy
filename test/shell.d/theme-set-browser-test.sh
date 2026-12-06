@@ -125,7 +125,7 @@ HOME="$TMPDIR" PATH="$browser_bin:$TMP_BIN:$ROOT/bin:$PATH" OMARCHY_PATH="$ROOT"
 
 refreshed=$(sort "$refresh_log" | tr '\n' ' ')
 # Chrome running as plain google-chrome is refreshed through that name;
-# brave-origin matches on its binary path. The port's menu offers no plain Brave
+# brave-origin matches on its binary path. Oaxaca's menu offers no plain Brave
 # or Edge, so neither is refreshed.
 [[ $refreshed == "brave-origin chromium google-chrome " ]] ||
   fail "setter refreshes exactly the running browsers (got: $refreshed)"

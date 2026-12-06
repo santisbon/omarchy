@@ -206,7 +206,7 @@ for entry in "${editor_cases[@]}"; do
 done
 pass "missing defaults open visible installers for every supported app"
 
-# No installer in the port for these (nano is preinstalled): set with no terminal opened.
+# No installer in Oaxaca for these (nano is preinstalled): set with no terminal opened.
 for entry in 'cursor cursor' 'zed zeditor' 'helix helix' 'nano nano'; do
   read -r selection command <<<"$entry"
   : >"$terminal_log"

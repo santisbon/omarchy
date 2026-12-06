@@ -11,7 +11,7 @@ set -e
 # stable main" for the machine's architecture, then apt installs gh. The suite is "stable" for
 # every Debian and Ubuntu release. On 2026-10-21 the keyring held the two keys the page lists:
 #   2C6106201985B60E6C7AC87323F3D4EA75716059  expired 2026-09-05
-#   7F38BBB59D064DBCB3D84D725612B36462313325  signs the repository's InRelease
+#   7F38BBB59D064DBCB3D84D725612B36462313325  signs the InRelease of GitHub's apt repository
 echo "Installing the GitHub CLI..."
 
 # The page writes its source as /etc/apt/sources.list.d/github-cli.list, signed by

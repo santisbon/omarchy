@@ -37,7 +37,7 @@
 #   - the icon font's family, "omarchy", which menu entries and plugins name in iconFont and
 #     fontFamily (the font file itself moves to default/fonts/<id>/<id>.ttf).
 #
-# This script never runs on a git checkout (the port is kept un-renamed in git so that
+# This script never runs on a git checkout (branch `oaxaca` is kept un-renamed in git so that
 # Omarchy's tags merge into it); the packaging copies the tree first. --force overrides
 # that check for experiments.
 #
@@ -81,8 +81,8 @@ RENAME_KEEP_IDS=$(grep -rhoE '"id"[[:space:]]*:[[:space:]]*"omarchy\.[a-z0-9-]+"
   sed -E 's/.*"omarchy\.([a-z0-9-]+)"/\1/' | sort -u | paste -sd'|')
 [[ -n $RENAME_KEEP_IDS ]] || { echo "rename.sh: found no plugin IDs under shell/plugins" >&2; exit 1; }
 export RENAME_KEEP_IDS
-# The names kept for plugins and themes (see the top of this script) and the fork repository
-# name, hidden from the renaming rules as numbered placeholders and put back afterwards. The
+# The names kept for plugins and themes (see the top of this script) and the repository name of
+# Oaxaca's fork of omacom/omarchy, hidden from the renaming rules as numbered placeholders and put back afterwards. The
 # check at the end of this script hides the same names before it looks for leftovers.
 KEEP='
   our @kept = ();

@@ -23,12 +23,12 @@ pass "the base install keeps CUPS and Polkit administration, without automatic d
 
 # Omarchy's CUPS hardening (etc/cups/, the cups-browsed sysusers entry and
 # service drop-in, install/post-install/pacman.sh and migration 1787815267)
-# is not part of the port: the port keeps Ubuntu's CUPS configuration
-# (docs/6 - omarchy-port.md, "What the port changed").
+# is not part of Oaxaca: Oaxaca keeps Ubuntu's CUPS configuration
+# (docs/6 - omarchy-port.md in santisbon/oaxaca, the section on what changed in Omarchy's tree).
 for path in etc/cups/cups-files.conf etc/cups/cups-browsed.conf \
   etc/sysusers.d/omarchy-cups-browsed.conf \
   etc/systemd/system/cups-browsed.service.d/10-omarchy.conf; do
   [[ ! -e $ROOT/$path ]] || fail "Ubuntu's CUPS configuration is kept: $path is not shipped"
 done
 
-pass "the port ships no CUPS configuration of its own"
+pass "Oaxaca ships no CUPS configuration of its own"

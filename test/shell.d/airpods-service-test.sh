@@ -21,7 +21,7 @@ stub sleep
 stub gum 'exit 1'
 stub systemctl '[[ $* == *MainPID* ]] && echo $$; exit 0'
 stub omarchy-plugin-remove "rm -rf \"$dir\""
-# The fork's clone carries a setup that logs; a paired AirPods record answers bluetoothctl.
+# santisbon/omarchy-pods' clone carries a setup that logs; a paired AirPods record answers bluetoothctl.
 stub omarchy-plugin-add "mkdir -p \"$dir\" && git -C \"$dir\" init -q && git -C \"$dir\" remote add origin https://github.com/santisbon/omarchy-pods && printf '#!/bin/bash\necho setup >>\"\$TEST_LOG\"\n' >\"$dir/setup\" && chmod +x \"$dir/setup\""
 stub bluetoothctl '[[ $1 == devices ]] && echo "Device AA:BB:CC:DD:EE:FF AirPods Pro"; [[ $1 == info ]] && echo "	UUID: Audio Sink                (0000110b-0000-1000-8000-00805f9b34fb)"; exit 0'
 
@@ -30,13 +30,13 @@ run_installer() {
   PATH="$work/bin:$PATH" bash "$ROOT/bin/omarchy-install-service-airpods" >/dev/null 2>&1 || true
 }
 
-# Upstream's plugin, cloned from thisisgm, is removed before the fork is added.
+# thisisgm/omarchy-pods' plugin is removed before santisbon/omarchy-pods is added.
 mkdir -p "$dir" && git -C "$dir" init -q && git -C "$dir" remote add origin https://github.com/thisisgm/omarchy-pods
 run_installer
 order=$(grep -oE '^(omarchy-plugin-remove|omarchy-plugin-add|setup)' "$TEST_LOG" | tr '\n' ' ')
 [[ $order == "omarchy-plugin-remove omarchy-plugin-add setup " ]] ||
-  fail "the installer removes upstream's plugin, adds the fork, then runs setup" "$(cat "$TEST_LOG")"
-pass "the installer removes upstream's plugin, adds the fork, then runs setup"
+  fail "the installer removes thisisgm's plugin, adds santisbon/omarchy-pods, then runs setup" "$(cat "$TEST_LOG")"
+pass "the installer removes thisisgm's plugin, adds santisbon/omarchy-pods, then runs setup"
 
 # The bar widget watches the daemon's status folder from the moment the plugin is added.
 [[ -d $HOME/.local/state/librepods && $(stat -c %a "$HOME/.local/state/librepods") == 700 ]] ||
@@ -44,17 +44,17 @@ pass "the installer removes upstream's plugin, adds the fork, then runs setup"
 pass "the installer creates the daemon's status folder before adding the plugin"
 
 grep -qx 'omarchy-plugin-add https://github.com/santisbon/omarchy-pods --enable --yes' "$TEST_LOG" ||
-  fail "the installer adds the fork and enables its widget" "$(cat "$TEST_LOG")"
-pass "the installer adds the fork and enables its widget"
+  fail "the installer adds santisbon/omarchy-pods and enables its widget" "$(cat "$TEST_LOG")"
+pass "the installer adds santisbon/omarchy-pods and enables its widget"
 
 ! grep -q '^gum' "$TEST_LOG" || fail "the installer skips pairing when AirPods are already paired" "$(cat "$TEST_LOG")"
 pass "the installer skips pairing when AirPods are already paired"
 
-# Run again over the fork's clone: nothing is removed or re-added, setup runs.
+# Run again over santisbon/omarchy-pods' clone: nothing is removed or re-added, setup runs.
 run_installer
 order=$(grep -oE '^(omarchy-plugin-remove|omarchy-plugin-add|setup)' "$TEST_LOG" | tr '\n' ' ')
-[[ $order == "setup " ]] || fail "the installer reruns setup over the fork's clone" "$(cat "$TEST_LOG")"
-pass "the installer reruns setup over the fork's clone"
+[[ $order == "setup " ]] || fail "the installer reruns setup over santisbon/omarchy-pods' clone" "$(cat "$TEST_LOG")"
+pass "the installer reruns setup over santisbon/omarchy-pods' clone"
 
 # With no AirPods paired, the installer offers the classic Bluetooth record, not the Low Energy one,
 # in bluetoothctl 5.87's info format, and pairs it.
@@ -103,8 +103,8 @@ pass "the remover deletes the daemon, its settings and the plugin"
 
 menu="$ROOT/default/omarchy/omarchy-menu.jsonc"
 grep -q '"install.service.airpods":.*"when":"\[\[ ! -f \\"$HOME/.config/omarchy/plugins/io.github.thisisgm.omapods/daemon/apparmor/librepods\\" \]\]".*"action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-service-airpods"' "$menu" ||
-  fail "Install > Service > AirPods runs the installer until the fork is installed"
-pass "Install > Service > AirPods runs the installer until the fork is installed"
+  fail "Install > Service > AirPods runs the installer until santisbon/omarchy-pods is installed"
+pass "Install > Service > AirPods runs the installer until santisbon/omarchy-pods is installed"
 grep -q '"remove.service.airpods":.*"when":"\[\[ -d \\"$HOME/.config/omarchy/plugins/io.github.thisisgm.omapods\\" \]\]".*"action":"omarchy-launch-floating-terminal-with-presentation omarchy-remove-service-airpods"' "$menu" ||
   fail "Remove > Service > AirPods runs the remover while the plugin is installed"
 pass "Remove > Service > AirPods runs the remover while the plugin is installed"

@@ -30,7 +30,7 @@ THEMES_DIR="$HOME/.config/omarchy/themes"
 REPO_PATH="$REPO_URL"
 [[ $REPO_PATH != *"://"* && $REPO_PATH == *:* && ${REPO_PATH%%:*} != */* ]] && REPO_PATH="${REPO_PATH#*:}"
 # A theme repository is named <prefix>-<name>-theme, with this command's own prefix or with the
-# prefix of the Arch distro this port follows. "omar""chy" is written in two parts so the build's
+# prefix of the Arch distro Oaxaca follows. "omar""chy" is written in two parts so the build's
 # rename keeps that second prefix: both come off, and a theme has the same name on both distros.
 upstream="omar""chy"
 THEME_NAME=$(basename -- "$REPO_PATH" .git | sed -E "s/^(omarchy|$upstream)-//; s/-theme\$//" | tr '[:upper:]' '[:lower:]')
