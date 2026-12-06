@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/python3
 """Terminus for the setup console, plus the half blocks the Omarchy logo needs,
 drawn in the slots of ŉ and ₧, which nothing setup prints uses.
 

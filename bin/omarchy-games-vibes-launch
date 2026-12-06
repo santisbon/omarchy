@@ -90,6 +90,18 @@ if [[ -n $print_url ]]; then
   [[ -z $game ]] || url+="&open=$game"
   printf '%s\n' "$url"
 else
+  # The Studio's server runs on Node.js, which the desktop does not preinstall:
+  # the first launch installs Ubuntu's nodejs in a terminal, then opens Game
+  # Vibes again with the same arguments.
+  if omarchy-cmd-missing node; then
+    relaunch=(omarchy-games-vibes-launch)
+    [[ $new_game == "true" ]] && relaunch+=(--new)
+    [[ -n $agent ]] && relaunch+=(--agent "$agent")
+    [[ -n $model ]] && relaunch+=(--model "$model")
+    [[ -n $game ]] && relaunch+=("$game")
+    exec omarchy-launch-floating-terminal-with-presentation "echo 'Game Vibes needs Node.js. Installing nodejs...'; omarchy-pkg-add nodejs && { setsid ${relaunch[*]@Q} >/dev/null 2>&1 & }"
+  fi
+
   # If Game Vibes Studio is already running, hand off the game to the existing
   # window instead of opening a duplicate one. When invoked by an agent inside
   # Studio (OMARCHY_GAME_VIBES_STUDIO=1), never spawn a second browser window.
