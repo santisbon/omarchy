@@ -34,11 +34,8 @@ fd-find
 fontconfig
 foot
 fzf
-ghostscript
 git
 gnome-themes-extra
-google-chrome
-greetd
 grim
 gpu-screen-recorder-cli
 gum
@@ -203,7 +200,6 @@ ufw
 unattended-upgrades
 wireless-regdb
 wl-clipboard
-wlroots0.20
 wtype
 fonts-font-awesome
 xdg-terminal-exec
