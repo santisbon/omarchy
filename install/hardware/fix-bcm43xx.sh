@@ -7,10 +7,11 @@
 #
 # The BCM4360 (14e4:43a0, 2013 to 2015 Macs) has no in-kernel driver; its only
 # driver is Broadcom's wl, which broadcom-sta-dkms builds on the machine with
-# DKMS. Under Secure Boot the kernel loads such a module only when it is signed
-# with a Machine Owner Key, which this distro never asks for, so wl is installed
-# only on an Apple machine whose firmware is not enforcing Secure Boot. These
-# Macs predate the T2 chip, and their firmware has no UEFI Secure Boot at all.
+# DKMS. Under Secure Boot the kernel loads it only once the key Ubuntu's dkms
+# signs it with is enrolled; the installer has no terminal for that prompt, so
+# the first login invites the guided enrollment (omarchy-setup-secure-boot-key).
+# These Macs predate the T2 chip, and their firmware usually has no UEFI Secure
+# Boot at all.
 # The package's /etc/modprobe.d/broadcom-sta-dkms.conf blacklists b43, bcma and
 # ssb, which otherwise claim the chip, and wl loads by its PCI alias.
 
@@ -23,10 +24,6 @@ if echo "$pci_info" | grep -q "14e4:4331"; then
 fi
 
 if [[ $sys_vendor == Apple* ]] && echo "$pci_info" | grep -q "14e4:43a0"; then
-  if mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
-    echo "BCM4360 detected, but Secure Boot is enabled: its DKMS driver would not load, so it is not installed"
-  else
-    echo "BCM4360 detected"
-    omarchy-pkg-add broadcom-sta-dkms
-  fi
+  echo "BCM4360 detected"
+  omarchy-pkg-add broadcom-sta-dkms
 fi

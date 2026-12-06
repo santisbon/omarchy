@@ -1,0 +1,119 @@
+#!/bin/bash
+
+# omarchy:summary=Enroll the key that signs drivers built on this computer, so Secure Boot loads them
+# omarchy:args=[--check|--needed|--no-restart]
+# omarchy:hidden=true
+
+# Drivers built on the machine with DKMS (the Xbox controllers', OpenRazer's, FaceTime HD's,
+# the BCM4360's) are signed with Ubuntu's Machine-Owner Key, /var/lib/shim-signed/mok/MOK.der,
+# which Ubuntu's dkms creates the first time it builds one. Under Secure Boot the kernel loads them
+# only once shim has that key enrolled. Ubuntu's update-secureboot-policy --enroll-key asks for a
+# one-time password of 8 to 16 characters and queues the key with mokutil --import; at the next
+# boot shim's MokManager asks for the same password and enrolls it.
+#
+# apt shows that prompt itself when it builds the first driver in a terminal. A driver installed
+# with no terminal (the installer's hardware setup) leaves the key built but not enrolled, so the
+# first login invites this command (install/user/first-run/secure-boot-key.hook).
+#
+# --needed exits 0 while the key is not enrolled: Secure Boot on, a DKMS driver installed, and the
+# key not trusted yet, whether or not it is queued for the next boot. --check exits 0 only when it
+# is not queued either, so there is something to ask now. --no-restart, for a migration inside
+# omarchy update, does the guided steps but leaves the restart to the update's own prompt.
+
+key=${OMARCHY_MOK_CERTIFICATE:-/var/lib/shim-signed/mok/MOK.der}
+dkms_dir=${OMARCHY_DKMS_DIR:-/var/lib/dkms}
+
+secure_boot_on() {
+  mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'
+}
+
+dkms_driver_installed() {
+  find "$dkms_dir" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | grep -q .
+}
+
+key_enrolled() {
+  ! mokutil --test-key "$key" 2>/dev/null | grep -q 'is not'
+}
+
+# mokutil --list-new prints the keys queued for MokManager with their SHA-1 fingerprints.
+key_queued() {
+  local fingerprint
+  fingerprint=$(openssl x509 -inform der -in "$key" -noout -fingerprint -sha1 2>/dev/null) || return 1
+  fingerprint=${fingerprint#*=}
+  mokutil --list-new 2>/dev/null | tr -d ':' | grep -qi -- "${fingerprint//:/}"
+}
+
+enrollment_needed() {
+  secure_boot_on && dkms_driver_installed && [[ -r $key ]] && ! key_enrolled
+}
+
+boot_steps() {
+  cat <<'EOF'
+
+At the next restart a blue screen appears before the computer starts. If it counts down with
+"Press any key to perform MOK management", press a key before the count ends. Then:
+
+  1. Choose "Enroll MOK", then "Continue".
+  2. At "Enroll the key(s)?", choose "Yes".
+  3. At "Password:", type the password you just chose.
+  4. Choose "Reboot".
+
+If it also offers "Change Secure Boot state", choose it and answer with the same password.
+
+EOF
+}
+
+offer_restart() {
+  if (( no_restart )); then
+    omarchy-state set reboot-required
+    echo "Restart when the update finishes, and enroll the key at that screen."
+  elif gum confirm "Restart now to finish?"; then
+    omarchy-system reboot
+  else
+    echo "The drivers load after the next restart, once the key is enrolled at that screen."
+  fi
+}
+
+no_restart=0
+case ${1:-} in
+--no-restart) no_restart=1 ;;
+--check)
+  enrollment_needed && ! key_queued
+  exit
+  ;;
+--needed)
+  enrollment_needed
+  exit
+  ;;
+esac
+
+if ! enrollment_needed; then
+  echo "Secure Boot already trusts the key that signs this computer's drivers. Nothing to do."
+  exit 0
+fi
+
+if key_queued; then
+  echo "The key is waiting to be enrolled at the next restart."
+  boot_steps
+  offer_restart
+  exit 0
+fi
+
+cat <<'EOF'
+Secure Boot loads the drivers built on this computer only after you approve the key that signs
+them. This takes two short steps.
+
+Now: choose a one-time password of 8 to 16 characters and type it twice. You need it once more,
+at the next restart.
+EOF
+echo
+
+sudo update-secureboot-policy --enroll-key || true
+
+if key_queued; then
+  boot_steps
+  offer_restart
+else
+  echo "The key was not queued. To try again, run: omarchy-setup-secure-boot-key"
+  exit 1
+fi

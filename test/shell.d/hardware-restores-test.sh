@@ -64,7 +64,7 @@ grep -qx 'pkg-add broadcom-sta-dkms' "$TEST_LOG" || fail "a Mac's BCM4360 gets w
 : >"$TEST_LOG"
 stub mokutil 'echo "SecureBoot enabled"'
 run_vendor >/dev/null
-[[ ! -s $TEST_LOG ]] || fail "a BCM4360 gets nothing under Secure Boot: wl is an unsigned DKMS module"
+grep -qx 'pkg-add broadcom-sta-dkms' "$TEST_LOG" || fail "a Mac's BCM4360 gets wl under Secure Boot too: the first login guides the key enrollment" "$(cat "$TEST_LOG")"
 : >"$TEST_LOG"
 echo "Micro-Star International Co., Ltd." >"$work/dmi/sys_vendor"
 stub mokutil 'echo "SecureBoot disabled"'
@@ -147,7 +147,8 @@ run hp/fix-hp-zbook-ultra-g3a-display.sh
 run hp/fix-hp-zbook-ultra-g3a-sleep.sh
 [[ ! -e $work/root/etc ]] || fail "other machines get no ZBook settings"
 
-# OpenRazer and FaceTime HD are DKMS: installed only while Secure Boot is off.
+# OpenRazer and FaceTime HD are DKMS: installed whether or not Secure Boot is on; under Secure Boot
+# the first login guides the key enrollment (omarchy-setup-secure-boot-key).
 stub sudo '"$@"'
 stub systemctl 'exit 0'
 stub usermod 'echo "usermod $*" >>"$TEST_LOG"'
@@ -158,7 +159,8 @@ stub omarchy-hw-facetimehd 'exit 0'
 : >"$TEST_LOG"; stub mokutil 'echo "SecureBoot enabled"'
 run razer.sh >/dev/null
 run apple/fix-facetimehd.sh >/dev/null
-[[ ! -s $TEST_LOG ]] || fail "Razer and FaceTime HD get no DKMS driver under Secure Boot" "$(cat "$TEST_LOG")"
+grep -qx 'pkg-add openrazer-driver-dkms' "$TEST_LOG" || fail "a Razer laptop gets OpenRazer under Secure Boot too" "$(cat "$TEST_LOG")"
+grep -qx 'pkg-add facetimehd-dkms facetimehd-firmware-fetcher' "$TEST_LOG" || fail "a FaceTime HD Mac gets the driver and fetcher under Secure Boot too" "$(cat "$TEST_LOG")"
 : >"$TEST_LOG"; stub mokutil 'echo "SecureBoot disabled"'
 run razer.sh >/dev/null
 grep -qx 'pkg-add openrazer-driver-dkms' "$TEST_LOG" || fail "a Razer laptop gets OpenRazer when Secure Boot is off" "$(cat "$TEST_LOG")"

@@ -147,6 +147,8 @@
   "firstRun.agentTitle": "Set up your agent",
   "firstRun.fingerprintBody": "Enable sudo and unlocking with your fingerprint.",
   "firstRun.fingerprintTitle": "Setup Fingerprint Reader",
+  "firstRun.secureBootKeyBody": "Approve the key that signs this computer's drivers, so Secure Boot loads them.",
+  "firstRun.secureBootKeyTitle": "Finish Setting Up Drivers",
   "firstRun.keybindingsBody": "Super + K for cheatsheet.\nSuper + Space for Omarchy Menu.",
   "firstRun.keybindingsTitle": "Learn Keybindings",
   "firstRun.themeBody": "Change it any time with Super + Ctrl + T",

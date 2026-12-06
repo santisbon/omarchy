@@ -10,7 +10,9 @@ set -e
 echo "Installing Xbox controller Bluetooth support..."
 
 # Ubuntu's kernel has no prebuilt xpadneo, so the driver is built with DKMS
-# (xpadneo-dkms, Ubuntu's universe).
+# (xpadneo-dkms, Ubuntu's universe). Under Secure Boot, the first DKMS driver
+# makes Ubuntu's dkms create its signing key and ask, in this terminal, for the
+# one-time password that enrolls it at the next restart.
 omarchy-pkg-add xpadneo-dkms
 
 # Load xpadneo for Bluetooth controllers while keeping xpad available for USB controllers
@@ -19,14 +21,15 @@ echo hid_xpadneo | sudo tee /etc/modules-load.d/xpadneo.conf >/dev/null
 # Controllers need no input group: uaccess gives the active seat's user the joystick
 # nodes, while input would let any process they run read and inject keystrokes.
 
-# After a kernel update without a reboot, the module exists only for the kernel that has not booted yet.
-if ! sudo modprobe hid_xpadneo; then
-  if omarchy-pkg-present xpadneo-dkms && grep -qs -e '\[integrity\]' -e '\[confidentiality\]' /sys/kernel/security/lockdown; then
-    echo "Secure Boot refuses the driver DKMS built, which no key the firmware trusts has signed."
-  else
-    echo "Reboot to load the Xbox controller driver."
-  fi
-fi
-
 echo ""
-echo "Now you can pair your Xbox controller with Bluetooth using Super + Ctrl + B."
+echo "Once the driver loads, pair your Xbox controller with Bluetooth using Super + Ctrl + B."
+
+# Secure Boot loads the driver only once its signing key is enrolled: the
+# guided steps queue the key (asking for the password again if the prompt was
+# declined) and say what to choose at the next restart.
+if omarchy-setup-secure-boot-key --needed; then
+  omarchy-setup-secure-boot-key
+elif ! sudo modprobe hid_xpadneo 2>/dev/null; then
+  # After a kernel update without a reboot, the module exists only for the kernel that has not booted yet.
+  echo "Restart to load the Xbox controller driver."
+fi

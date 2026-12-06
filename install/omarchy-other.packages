@@ -35,7 +35,7 @@ v4l2-relayd
 
 # Wireless
 firmware-b43-installer
-# DKMS, installed only while Secure Boot is off (the distro's policy exception)
+# DKMS; under Secure Boot the first login guides the signing key's enrollment
 broadcom-sta-dkms
 
 # ASUS ROG (the distro's apt repository)
@@ -47,10 +47,11 @@ dell-xps-touchpad-haptics
 # Framework 16 (the distro's apt repository)
 qmk-hid
 
-# Razer keyboard lighting: DKMS, installed only while Secure Boot is off
+# Razer keyboard lighting: DKMS; under Secure Boot the first login guides the signing key's enrollment
 openrazer-driver-dkms
 
 # Apple Intel Macs: FaceTime HD camera, DKMS, and the fetcher that downloads its firmware from
-# Apple on the Mac (both from the distro's apt repository), installed only while Secure Boot is off
+# Apple on the Mac (both from the distro's apt repository); under Secure Boot the first login guides
+# the signing key's enrollment
 facetimehd-dkms
 facetimehd-firmware-fetcher

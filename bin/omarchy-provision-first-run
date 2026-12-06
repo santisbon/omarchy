@@ -120,6 +120,8 @@ if (( ! live_session )); then
 fi
 run_first_run_step "schedule Wi-Fi, agent and fingerprint notifications" \
   bash "$OMARCHY_PATH/install/user/first-run/wifi.sh"
+run_first_run_step "invite Secure Boot key enrollment" \
+  bash "$OMARCHY_PATH/install/user/first-run/secure-boot-key.hook"
 
 if (( first_run_failed == 0 )); then
   omarchy-done mark "$FIRST_RUN_DONE"

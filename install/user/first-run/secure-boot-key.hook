@@ -1,0 +1,13 @@
+#!/bin/bash
+
+set -e
+
+# A driver the installer built with DKMS (BCM4360 Wi-Fi, OpenRazer, FaceTime HD) is signed with a
+# key Secure Boot does not trust yet: the installer has no terminal for Ubuntu's enrollment prompt.
+# Invite the guided enrollment once. It needs no network, so it is not held for Wi-Fi: the BCM4360
+# has none until the key is enrolled.
+if omarchy-setup-secure-boot-key --check && omarchy-done ensure secure-boot-key-invitation; then
+  omarchy-notification-send -u critical -g 󰌆 "$(omarchy-i18n firstRun.secureBootKeyTitle)" \
+    "$(omarchy-i18n firstRun.secureBootKeyBody)" \
+    --exec omarchy-launch-floating-terminal-with-presentation omarchy-setup-secure-boot-key
+fi

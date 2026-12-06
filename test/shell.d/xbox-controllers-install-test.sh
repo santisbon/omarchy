@@ -40,6 +40,16 @@ cat >"$stub_bin/gum" <<'STUB'
 printf '%s\n' "$*" >>"${GUM_CALLS:?}"
 exit 1
 STUB
+# The guided Secure Boot key enrollment: --needed answers from KEY_NEEDED, and a
+# run without arguments is recorded.
+cat >"$stub_bin/omarchy-setup-secure-boot-key" <<'STUB'
+#!/bin/bash
+if [[ ${1:-} == --needed ]]; then
+  [[ ${KEY_NEEDED:-0} == 1 ]]
+  exit
+fi
+printf 'setup-secure-boot-key %s\n' "$*" >>"${SUDO_CALLS:?}"
+STUB
 chmod +x "$stub_bin"/*
 
 sudo_calls="$test_dir/sudo-calls"
@@ -75,3 +85,13 @@ pass "installer does not put the user in the input group"
 grep -q 'modprobe hid_xpadneo' "$sudo_calls" ||
   fail "installer loads hid_xpadneo when no reboot is needed" "$(cat "$sudo_calls")"
 pass "installer finishes without a reboot prompt when xpad is not loaded"
+
+# Under Secure Boot with the driver's signing key not yet enrolled, the
+# installer runs the guided enrollment instead of loading the driver.
+KEY_NEEDED=1 run_installer >/dev/null
+grep -qx 'setup-secure-boot-key ' "$sudo_calls" ||
+  fail "installer guides the key enrollment when Secure Boot needs it" "$(cat "$sudo_calls")"
+if grep -q 'modprobe hid_xpadneo' "$sudo_calls"; then
+  fail "installer does not try to load the driver before its key is enrolled" "$(cat "$sudo_calls")"
+fi
+pass "installer guides the Secure Boot key enrollment when the key is not enrolled"
