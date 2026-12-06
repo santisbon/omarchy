@@ -24,7 +24,7 @@ A numbered decision in one of the build repository's step documents. "docs/6" is
 
 - **Justified**: the reason for removing the feature holds.
 - **Replaced**: the distro does the same job another way, named in the row.
-- **Partial**: the reason does not hold for all of the feature: part of it can come back within Oaxaca's requirements (Secure Boot without a MOK, Ubuntu's signed GRUB and kernel, packages from Ubuntu's archive, vendor apt repositories, the Snap Store, Flathub or the distro's own apt repository), or it can come back another way.
+- **Partial**: the reason does not hold for all of the feature: part of it can come back within Oaxaca's requirements (Secure Boot with any MOK enrollment presented step by step, Ubuntu's signed GRUB and kernel, packages from Ubuntu's archive, vendor apt repositories, the Snap Store, Flathub or the distro's own apt repository), or it can come back another way.
 
 Features whose reason did not hold at all were restored and are listed in [Restored](#restored).
 
@@ -258,7 +258,7 @@ Every feature added back since the audit, with the choice in docs/6 that records
 | ASUS Panther Lake display options | `xe.enable_dpcd_backlight=1` (B9406, UX5406AA) and `xe.enable_panel_replay=0` (B9406) in `/etc/modprobe.d`, on the same DMI match; need on Ubuntu not verified | 55 |
 | Intel video acceleration | `libmfx-gen1.2` (Quick Sync) or `i965-va-driver` (GMA-era GPUs), by GPU, at install | 56 |
 | BCM4331 Wi-Fi firmware | `firmware-b43-installer` on that PCI id (multiverse; its postinst downloads the firmware from a third party's GitHub release at install) | 57 |
-| The BCM4360's Wi-Fi driver | `broadcom-sta-dkms` on a Mac with that PCI id whose firmware is not enforcing Secure Boot; nothing on any machine with Secure Boot on | 113 |
+| The BCM4360's Wi-Fi driver | `broadcom-sta-dkms` on a Mac with that PCI id; under Secure Boot the first login walks the user through enrolling its signing key | 113 |
 | inotify watch limit | `fs.inotify.max_user_watches=524288` over localsearch's 65536 | 58 |
 | whois | in the base list | 59 |
 | Wi-Fi 7 off on the Intel BE200 and BE211 | `fix-wifi7-eht.sh` as Omarchy has it; `oaxaca-config`'s postinst adds the file once to systems installed without it | 60 |
@@ -325,7 +325,6 @@ The branch merged Omarchy's `v4.5.0` tag in November 2026. These parts of it are
 | The Install entries for Claude Desktop, Amp Desktop, Microsoft 365, Slack and Notion, with their Remove entries | The distro's maintainer left them out. |
 | Omarchy's Shift + Caps Lock compose key (`etc/xkb`) | A layout works as it does on any other system (docs/6, choice 90). |
 | The compiler and Qt additions to Omarchy's package list beyond docs/6's choice 106, and `vi` | The distro's maintainer left them out. |
-| The Elgato Cam Link 4K relay | Its kernel module is built by DKMS, which conflicts with Secure Boot without a MOK. |
 | Apple Silicon, ARM, Snapdragon, NVIDIA N1X and DGX Spark support, and the Dell XPS 13 Panther Lake and ASUS ProArt P14 audio packages | The distro builds for amd64, and Ubuntu's archive has none of these packages. |
 | Limine, the kernel menu (Update > Kernel), release channels, `omarchy-update-pacman`, `omarchy-update-boot` and the keyring refresh | Arch tools; the distro boots with GRUB and updates with apt. |
 | The menu's cached list of installed packages | The cache reads pacman's database; branch `oaxaca`'s prelude asks `dpkg-query`. |
@@ -351,7 +350,7 @@ Branch `oaxaca` of `santisbon/omarchy` merged Omarchy's `v4.6.0` tag (commit `1b
 | The greetd login screen, the boot splash drawn by sway and Quickshell in the initramfs, and the disk-password prompt it draws | The distro's maintainer keeps SDDM and Plymouth. The splash is an mkinitcpio hook, and its multi-GPU drawing needs Omarchy's patched wlroots. |
 | Setup > Security > Passwordless Login | It is built on greetd's autologin and the initramfs splash. |
 | systemd-boot, `omarchy-boot-secure` (Secure Boot with Omarchy's own keys) and booting into a snapshot | The distro boots Ubuntu's shim, GRUB and signed kernel, which already work under Secure Boot with the factory keys. |
-| Omarchy's kernel and its prebuilt modules (NVIDIA, IPU7, v4l2loopback, OpenRazer, xpadneo) | The distro runs Ubuntu's signed kernel. v4l2loopback comes from Ubuntu's signed `linux-modules-v4l2loopback-generic`, and OpenRazer and FaceTime HD install as DKMS only while Secure Boot is off (docs/1, section 5). |
+| Omarchy's kernel and its prebuilt modules (NVIDIA, IPU7, v4l2loopback, OpenRazer, xpadneo) | The distro runs Ubuntu's signed kernel. v4l2loopback comes from Ubuntu's signed `linux-modules-v4l2loopback-generic`, and OpenRazer and FaceTime HD install as DKMS, with the signing key's enrollment presented step by step under Secure Boot (docs/1, section 5). |
 | Apple Silicon, Snapdragon, NVIDIA N1X, DGX Spark, RTX Spark and Raspberry Pi support | The distro builds for amd64. |
 | The MacBookPro16,1 GPU order fix | It needs patch 2009 of Omarchy's `linux-t2` kernel; T2 Macs are left out (see the commands section above). |
 | The China edition: Setup > Region > Edition, its key bindings, launchers, mirrors and font | The distro's maintainer left it out. |
