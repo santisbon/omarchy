@@ -9,10 +9,8 @@
 if omarchy-hw-facetimehd; then
   echo "Detected FaceTime HD camera"
 
-  packages=()
-  omarchy-pkg-present facetimehd-dkms || packages+=(facetimehd-dkms)
-  omarchy-pkg-present facetimehd-firmware-fetcher || packages+=(facetimehd-firmware-fetcher)
-  (( ${#packages[@]} == 0 )) || omarchy-pkg-add "${packages[@]}"
+  # The package names stay on the install line: the ISO's driver pool reads them from it.
+  omarchy-pkg-add facetimehd-dkms facetimehd-firmware-fetcher
 
   # An install with no network fetches on the first boot that has one.
   if omarchy-pkg-present facetimehd-firmware-fetcher; then
