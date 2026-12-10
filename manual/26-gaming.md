@@ -8,6 +8,8 @@ Thanks to Valve's incredible work on [the proton compatibility layer](https://en
 
 All gaming installers live under _Install > Gaming_ in the Omarchy menu (`Super + Space`). If you ever want to undo one, use _Remove > Gaming_. Epic Games, Minecraft, NVIDIA GeForce NOW, Battle.net, Lutris, and Heroic are offered on x86 machines only.
 
+> **Oaxaca: added.** With more than one monitor, a game opens at the size of the monitor you start it on.
+
 ## Steam
 
 Install [Steam](https://store.steampowered.com/) by selecting _Install > Gaming > Steam_ from the Omarchy menu (`Super + Space`).

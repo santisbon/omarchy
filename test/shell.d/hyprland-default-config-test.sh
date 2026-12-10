@@ -333,3 +333,41 @@ focus(other)
 assert(typing == false, "a user's own disable_while_typing = false should survive leaving a game")
 LUA
 pass "touchpad stays live while typing only while a game has focus"
+
+# xwayland-primary.lua makes the focused monitor the primary X screen, so games
+# under Xwayland size themselves for the monitor they start on; it leaves the
+# primary screen alone while a game window is open or for a mirror.
+OMARCHY_PATH="$ROOT" lua - <<'LUA' || fail "the primary X screen follows the focused monitor"
+package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
+local handlers, ran, windows = {}, {}, {}
+local active = { name = "eDP-1" }
+hl = {
+  on = function(event, fn) handlers[event] = fn end,
+  exec_cmd = function(cmd) ran[#ran + 1] = cmd end,
+  get_windows = function() return windows end,
+  get_active_monitor = function() return active end,
+}
+require("default.hypr.helpers")
+local M = require("default.hypr.xwayland-primary")
+for _, event in ipairs({ "monitor.focused", "hyprland.start", "monitor.added", "monitor.removed" }) do
+  assert(handlers[event], "xwayland-primary.lua did not subscribe to " .. event)
+end
+
+handlers["monitor.focused"]({ name = "DP-1" })
+assert(ran[1] == "xrandr --output 'DP-1' --primary", tostring(ran[1]))
+handlers["hyprland.start"]()
+assert(ran[2] == "xrandr --output 'eDP-1' --primary", tostring(ran[2]))
+handlers["monitor.removed"]()
+assert(#ran == 3, "a removed monitor should set the focused monitor primary again")
+
+windows = { { tags = {} }, { tags = { "game*" } } }
+handlers["monitor.focused"]({ name = "DP-1" })
+assert(#ran == 3, "the primary screen moved under an open game")
+windows = {}
+
+handlers["monitor.focused"]({ name = "HDMI-A-1", is_mirror = true })
+handlers["monitor.focused"](nil)
+assert(#ran == 3, "a mirror or no monitor should leave the primary screen alone")
+assert(M.command("DP-1; rm -rf ~") == nil, "a monitor name with shell syntax reached the command")
+LUA
+pass "the primary X screen follows the focused monitor, except while a game is open"
