@@ -2,7 +2,7 @@
 
 Omarchy isn't just for _pRoDUcTiVItY_, it's also for having fun, and what's more fun than gaming? Omarchy ships with a whole suite of gaming options — Steam and RetroArch for native and retro play, the Epic Games Launcher, Battle.net, Lutris, and Heroic for non-Steam stores, Moonlight for PC streaming, Xbox Cloud Gaming + NVIDIA GeForce NOW for cloud, plus the evergreen Minecraft.
 
-> **Oaxaca: removed.** Battle.net, in the list above, is not in Oaxaca.
+> **Oaxaca: removed.** Battle.net and the Epic Games Launcher, in the list above, are not in Oaxaca.
 
 Thanks to Valve's incredible work on [the proton compatibility layer](https://en.wikipedia.org/wiki/Proton_(software)), there are now tens of thousands of playable modern games on Linux. Oh, and did you know that the [Steam Deck](https://store.steampowered.com/steamdeck/) actually runs Arch!
 
@@ -26,6 +26,8 @@ Note that Steam can take 10-20 seconds to start up, and it's not going to provid
 
 Install the [Epic Games Launcher](https://launcher.epicgames.com/) by selecting _Install > Gaming > Epic Games_ from the Omarchy menu (`Super + Space`).
 
+> **Oaxaca: removed.** The Epic Games Launcher is not in the menu: games it runs don't see game controllers, and Fortnite can crash within minutes of starting. Heroic, below, can run your Epic Games library. If you installed the launcher earlier, _Remove > Gaming > Epic Games_ removes it.
+
 ### Fortnite
 
 Fortnite runs on Omarchy in Epic's Linux beta, on Intel and AMD PCs with Secure Boot set up:
@@ -35,8 +37,6 @@ Fortnite runs on Omarchy in Epic's Linux beta, on Intel and AMD PCs with Secure 
 3. Start Fortnite and follow any Easy Anti-Cheat prompts.
 
 Tournaments aren't available in the Linux beta yet. See [Epic's Linux beta FAQ](https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta).
-
-> **Oaxaca: works differently.** Oaxaca does not have Omarchy's Secure Boot setup or Omarchy's kernel: Oaxaca boots with Secure Boot on through Ubuntu's signed shim, GRUB and kernel instead. Whether Easy Anti-Cheat accepts Fortnite on Ubuntu's kernel has not been checked.
 
 ## RetroArch
 
@@ -118,6 +118,6 @@ Installation is a little janky and looks like nothing is happening at times — 
 
 Install the [Heroic Launcher](https://heroicgameslauncher.com/) by selecting _Install > Gaming > Heroic Launcher_ from the Omarchy menu (`Super + Space`). Heroic is an open-source launcher for games from GOG and Amazon Prime Gaming, and it can run your Epic Games library too.
 
-> **Oaxaca: works differently.** The Heroic installer installs Flathub's `com.heroicgameslauncher.hgl`, published by Heroic's developers and marked verified, instead of Omarchy's own package, and Flatpak keeps Heroic updated. _Remove > Gaming > Heroic (Epic Games)_ deletes Heroic's data and `~/Games/Heroic`, as Omarchy's remover does.
+> **Oaxaca: works differently.** The Heroic installer installs Flathub's `com.heroicgameslauncher.hgl`, published by Heroic's developers and marked verified, instead of Omarchy's own package, and Flatpak keeps Heroic updated. _Remove > Gaming > Heroic Launcher_ deletes Heroic's data and `~/Games/Heroic`, as Omarchy's remover does.
 
 Like Lutris, it can feel slow and janky while installing games. Give it time.

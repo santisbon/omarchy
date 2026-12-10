@@ -323,7 +323,6 @@
   "install.ai.cli.qwen": {"icon":"","iconFont":"omarchy","label":"Qwen Code","disabled":"omarchy-install-ai-cli --check qwen","action":"omarchy-launch-floating-terminal-with-presentation 'omarchy-install-ai-cli qwen'"},
   "install.cli.cloudflare": {"icon":"󰅟","label":"Cloudflare","disabled":"mise where npm:cf >/dev/null 2>&1","action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-cli-cloudflare"},
   "install.gaming.steam": {"icon":"","label":"Steam","disabled":"omarchy-pkg-present steam-installer","action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-steam"},
-  "install.gaming.epic": {"icon":"","iconFont":"omarchy","label":"Epic Games","when":"omarchy-hw-x86","disabled":"omarchy-pkg-present epic-games-launcher","action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-epic"},
   "install.gaming.retroarch": {"icon":"󰯉","label":"RetroArch","disabled":"omarchy-pkg-present retroarch","action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-retroarch"},
   "install.gaming.minecraft": {"icon":"󰍳","label":"Minecraft","when":"omarchy-hw-x86","disabled":"omarchy-pkg-present minecraft-launcher","action":"omarchy-launch-floating-terminal-with-presentation omarchy-install-gaming-minecraft"},
   "install.gaming.vibes": {"icon":"󰊴","label":"Game Vibes","action":"omarchy-launch-floating-terminal-with-presentation omarchy-games-vibes-install"},

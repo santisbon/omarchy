@@ -876,9 +876,6 @@
   "install.gaming.steam": {
     "label": "Steam"
   },
-  "install.gaming.epic": {
-    "label": "Epic Games"
-  },
   "install.gaming.retroarch": {
     "label": "RetroArch"
   },
