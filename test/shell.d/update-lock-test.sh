@@ -65,6 +65,7 @@ for command in \
   omarchy-update-system-pkgs \
   omarchy-migrate \
   omarchy-update-mise \
+  omarchy-update-flatpak \
   omarchy-update-orphan-pkgs \
   omarchy-update-boot \
   omarchy-hook \

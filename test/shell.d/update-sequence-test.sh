@@ -25,6 +25,7 @@ steps=(
   omarchy-hook
   omarchy-restart-browser
   omarchy-update-mise
+  omarchy-update-flatpak
   omarchy-update-orphan-pkgs
   omarchy-update-pkg-prune
   omarchy-update-analyze-logs
@@ -99,6 +100,7 @@ expected_steps() {
     omarchy-update-restart \
     omarchy-hook \
     omarchy-update-mise \
+    omarchy-update-flatpak \
     omarchy-update-pkg-prune \
     omarchy-restart-browser \
     omarchy-update-stay-awake \
@@ -167,7 +169,7 @@ pass "an update restarts the shell before migrating only when migrations are pen
 if FAILING_STEP=omarchy-update-system-pkgs run_update -y; then
   fail "an update whose packages did not upgrade passes for a whole one"
 fi
-for step in omarchy-migrate omarchy-restart-shell omarchy-hook omarchy-update-mise omarchy-update-restart; do
+for step in omarchy-migrate omarchy-restart-shell omarchy-hook omarchy-update-mise omarchy-update-flatpak omarchy-update-restart; do
   if grep -q "^$step " "$test_tmp/steps"; then
     fail "a blocked package upgrade still runs $step"
   fi
@@ -200,6 +202,12 @@ diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
   fail "a failed mise update skips later update steps" "$(cat "$test_tmp/order")"
 grep -q "omarchy update mise" "$test_tmp/err" || fail "the tool update failure has no retry guidance"
 pass "a mise failure still finishes the update, offers a reboot and explains how to retry"
+
+FAILING_STEP=omarchy-update-flatpak run_update -y || fail "a failed Flatpak update prevents system update completion"
+diff <(expected_steps) <(steps_run) >"$test_tmp/order" ||
+  fail "a failed Flatpak update skips later update steps" "$(cat "$test_tmp/order")"
+grep -q "omarchy update flatpak" "$test_tmp/err" || fail "the Flatpak update failure has no retry guidance"
+pass "a Flatpak failure still finishes the update, offers a reboot and explains how to retry"
 
 # Multiple Hyprland PIDs must not break the deleted-executable reboot check.
 restart_bin="$test_tmp/restart-bin"

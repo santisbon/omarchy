@@ -131,6 +131,10 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   # packages have already been upgraded.
   mise_updated=1
   omarchy-update-mise || mise_updated=0
+  # Flatpak apps from the menu are updated with everything else; like mise,
+  # a failure here must not skip the reboot prompt.
+  flatpak_updated=1
+  omarchy-update-flatpak || flatpak_updated=0
 
   # After the upgrade: apt's autoclean only drops .deb files the archive no
   # longer offers, and the upgrade is what makes the old ones obsolete.
@@ -151,6 +155,9 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
 
   if (( mise_updated == 0 )); then
     echo -e "\e[33m\n$(omarchy-i18n update.miseFailed "'omarchy update mise'")\e[0m" >&2
+  fi
+  if (( flatpak_updated == 0 )); then
+    echo -e "\e[33m\n$(omarchy-i18n update.flatpakFailed "'omarchy update flatpak'")\e[0m" >&2
   fi
 
   "$OMARCHY_PATH/bin/omarchy-update-restart" --reboot-only

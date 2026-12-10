@@ -434,6 +434,8 @@
   "update.restartingShell": "Restarting shell",
   "update.pluginsReloaded": "All plugins have been reloaded",
   "update.mise": "Update mise tools",
+  "update.flatpak": "Update Flatpak apps",
+  "update.flatpakFailed": "Some Flatpak apps could not be updated. Review the errors above and run %1 to retry.",
   "weather.status": "%1  ·  Temp %2  ·  Wind %3",
   "weather.unavailable": "Weather unavailable",
   "webapp.iconPlaceholder": "Could not fetch favicon automatically. Enter PNG icon URL or icon name",

@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# omarchy:summary=Update Flatpak apps and runtimes
+# omarchy:requires-sudo=true
+
+# The menu installs Flatpaks system-wide (omarchy-pkg-flatpak-add), so the system
+# installation is updated through the update's sudo authorization; apps a user
+# added to their own installation are updated too. flatpak update also installs
+# the GL extension that matches the running NVIDIA driver
+# (org.freedesktop.Platform.GL.nvidia-<version>), so Flatpak apps can use it.
+
+set -e
+
+if omarchy-cmd-present flatpak; then
+  echo -e "\e[32m\n$(omarchy-i18n update.flatpak)\e[0m"
+
+  status=0
+  sudo flatpak update --system -y --noninteractive || status=1
+  flatpak update --user -y --noninteractive || status=1
+  exit "$status"
+fi
