@@ -12,10 +12,13 @@
 set -e
 
 if omarchy-cmd-present flatpak; then
-  echo -e "\e[32m\n$(omarchy-i18n update.flatpak)\e[0m"
-
   status=0
+
+  echo -e "\e[32m\n$(omarchy-i18n update.flatpakSystem)\e[0m"
   sudo flatpak update --system -y --noninteractive || status=1
+
+  echo -e "\e[32m\n$(omarchy-i18n update.flatpakUser)\e[0m"
   flatpak update --user -y --noninteractive || status=1
+
   exit "$status"
 fi
