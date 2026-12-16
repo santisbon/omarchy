@@ -47,6 +47,13 @@ fi
 # that cannot be suppressed inline without masking real ImportFailure errors:
 #   - shell/shell.qml: Quickshell's ShellRoot qmltypes references PostReloadHook
 #   - shell/plugins/bar/widgets/Tray.qml: inline component SectionArea inside Loader
+# and, in any file, two gaps in the type data of Ubuntu's Qt 6.11 and the
+# Quickshell built against it:
+#   - Quickshell's Process.exited signal takes a QProcess::ExitStatus, which no
+#     type data on Ubuntu defines, so every onExited handler is reported
+#   - Quickshell types anchor.edges, anchor.gravity and anchor.adjustment as
+#     Edges::Flags and PopupAdjustment::Flags, which its Edges and
+#     PopupAdjustment entries do not declare
 if violations=$(python3 - "$ROOT" "$json_out" "${qml_files[@]}" <<'PY'
 import json, os, sys
 
@@ -59,6 +66,13 @@ KNOWN_METADATA_BUGS = {
   ("shell/plugins/bar/widgets/Tray.qml", "import", "SectionArea was not found. Did you add all imports and dependencies?"),
 }
 
+KNOWN_TYPE_DATA_GAPS = {
+  ("signal-handler-parameters", "Type QProcess::ExitStatus of parameter exitStatus in signal called exited was not found, but is required to compile onExited. Did you add all imports and dependencies?"),
+} | {
+  ("missing-type", f'No type found for property "{prop}". This may be due to a missing import statement or incomplete qmltypes files.')
+  for prop in ("adjustment", "edges", "gravity")
+}
+
 issues = []
 reported = set()
 for entry in data.get("files", []):
@@ -67,7 +81,7 @@ for entry in data.get("files", []):
   for w in entry.get("warnings", []):
     wid = w.get("id", "")
     msg = w.get("message", "")
-    if (rel, wid, msg) in KNOWN_METADATA_BUGS:
+    if (rel, wid, msg) in KNOWN_METADATA_BUGS or (wid, msg) in KNOWN_TYPE_DATA_GAPS:
       continue
     issues.append(f"{rel}:{w.get('line', 0)}:{w.get('column', 0)}: [{wid}] {msg}")
 
