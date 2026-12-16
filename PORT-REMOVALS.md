@@ -402,3 +402,7 @@ Branch `oaxaca` of `santisbon/omarchy` merged Omarchy's `v4.6.1` tag (commit `9c
 | Linear buffers for GCN 1 to 4 AMD GPUs (`omarchy-hw-amd-gfx6-8`, `HYPRLAND_EGL_NO_MODIFIERS`) | They work around Mesa 26.3 and Chromium 158; stonking has Mesa 26.2.4-1ubuntu1 (checked on Launchpad 2026-12-16). A candidate to add once stonking has Mesa 26.3. |
 | The `omarchy-splash` initramfs hook's stripped ICU stub | The distro keeps Plymouth. |
 | Migrations `1792977340`, `1793143637`, `1796274360`, `1796347250`, `1796567651`, `1796583325`, `1796591343` and `1796627673`, and the changes to `1793685083`, `1795945139` and `1796247972` | They serve the machines and tools above, or call pacman or Limine (`migrations/README.md`). |
+
+Changed on the way in, rather than left out:
+
+- **The GPU memory cap:** `omarchy-apply-gpu-memory` raises the cap only when every AMD GPU is an APU. Omarchy's migration `1796559010` takes the raise back through `omarchy-boot-cmdline`; branch `oaxaca`'s `1797446998` deletes `/etc/modprobe.d/omarchy-gpu-memory.conf` and runs `update-initramfs -u` instead.

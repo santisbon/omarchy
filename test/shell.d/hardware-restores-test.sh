@@ -194,6 +194,9 @@ run fix-elgato-camlink-4k.sh
 mkdir -p "$work/pci/0000:c4:00.0"
 printf '0x030000\n' >"$work/pci/0000:c4:00.0/class"
 printf '0x1002\n' >"$work/pci/0000:c4:00.0/vendor"
+# amdgpu labels in1 vddnb only on an APU.
+mkdir -p "$work/pci/0000:c4:00.0/hwmon/hwmon1"
+printf 'vddnb\n' >"$work/pci/0000:c4:00.0/hwmon/hwmon1/in1_label"
 printf 'MemTotal:       65536000 kB\n' >"$work/meminfo"
 gpu_memory() {
   OMARCHY_GPU_MEMORY_CONF="$work/root/etc/modprobe.d/omarchy-gpu-memory.conf" OMARCHY_PCI_DEVICES_PATH="$work/pci" \
@@ -208,5 +211,13 @@ rm -rf "$work/root/etc"
 printf 'MemTotal:       16000000 kB\n' >"$work/meminfo"
 gpu_memory >/dev/null
 [[ ! -e $work/root/etc ]] || fail "16 GB or less keeps the kernel's default"
+# The cap is shared, so a discrete AMD card beside the APU means no raise.
+printf 'MemTotal:       65536000 kB\n' >"$work/meminfo"
+mkdir -p "$work/pci/0000:03:00.0/hwmon/hwmon1"
+printf '0x030000\n' >"$work/pci/0000:03:00.0/class"
+printf '0x1002\n' >"$work/pci/0000:03:00.0/vendor"
+printf 'vddgfx\n' >"$work/pci/0000:03:00.0/hwmon/hwmon1/in0_label"
+gpu_memory >/dev/null
+[[ ! -e $work/root/etc ]] || fail "a discrete AMD card keeps the kernel's default"
 
 pass "hardware fixes apply on their own machines only"
