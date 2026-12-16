@@ -10,14 +10,31 @@ set -e
 
 update_stay_awake_stopped=0
 sudo_keepalive_pid=""
+sudo_keepalive_dir=""
+
+notify_authorization_lost() {
+  echo -e "\e[33m\n$(omarchy-i18n update.authExpired)\e[0m" >&2
+  omarchy-notification-send -u critical --sticky --transient \
+    "$(omarchy-i18n update.authExpiredTitle)" \
+    "$(omarchy-i18n update.authExpiredBody)" \
+    >/dev/null 2>&1 || true
+}
 
 # Ask for the password once, then keep sudo's timestamp fresh so long package
 # downloads, migrations, hooks, and mise never outlast it and prompt again.
 # Authorize by running a command rather than sudo -v: under the default
 # verifypw=all, -v prompts even when passwordless sudo is enabled.
 authorize_update() {
+  if [[ -n $sudo_keepalive_pid ]]; then
+    kill "$sudo_keepalive_pid" 2>/dev/null || true
+    wait "$sudo_keepalive_pid" 2>/dev/null || true
+    sudo_keepalive_pid=""
+  fi
   sudo true || return 1
+  end_update_authorization
 
+  sudo_keepalive_dir=$(mktemp -d) || return 1
+  local lost_file="$sudo_keepalive_dir/lost"
   local update_pid=$$
   (
     [[ -z ${OMARCHY_UPDATE_LOCK_FD:-} ]] || exec {OMARCHY_UPDATE_LOCK_FD}>&-
@@ -29,10 +46,29 @@ authorize_update() {
       sleep_pid=$!
       wait "$sleep_pid"
       kill -0 "$update_pid" 2>/dev/null || exit 0
-      sudo -n true 2>/dev/null || exit 0
+      if ! sudo -n true 2>/dev/null; then
+        kill -0 "$update_pid" 2>/dev/null || exit 0
+        : >"$lost_file" 2>/dev/null || true
+        notify_authorization_lost
+        exit 1
+      fi
     done
   ) &
   sudo_keepalive_pid=$!
+}
+
+# Re-authenticate at a safe step boundary if the keepalive lost sudo (for
+# example after an NTP clock step or a revoked passwordless grant invalidated
+# sudo's timestamp) or if the cached credential already expired before the next
+# keepalive tick.
+ensure_update_authorization() {
+  if [[ -n $sudo_keepalive_dir && -e $sudo_keepalive_dir/lost ]]; then
+    authorize_update
+  elif ! sudo -n true 2>/dev/null; then
+    [[ -z $sudo_keepalive_dir ]] || : >"$sudo_keepalive_dir/lost" 2>/dev/null || true
+    notify_authorization_lost
+    authorize_update
+  fi
 }
 
 end_update_authorization() {
@@ -40,6 +76,13 @@ end_update_authorization() {
     kill "$sudo_keepalive_pid" 2>/dev/null || true
     wait "$sudo_keepalive_pid" 2>/dev/null || true
     sudo_keepalive_pid=""
+  fi
+  if [[ -n $sudo_keepalive_dir ]]; then
+    if [[ -e $sudo_keepalive_dir/lost ]]; then
+      omarchy-notification-dismiss "$(omarchy-i18n update.authExpiredTitle)" >/dev/null 2>&1 || true
+    fi
+    rm -rf "$sudo_keepalive_dir"
+    sudo_keepalive_dir=""
   fi
 }
 
@@ -105,13 +148,16 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   # Migrations ship with the packages installed here and are written against
   # them, so everything below waits on this finishing. An upgrade that stopped
   # takes the update with it rather than migrating against what is still on disk.
+  ensure_update_authorization
   omarchy-update-system-pkgs
 
   # Migrations call the shell over IPC, so give them one running current code.
+  ensure_update_authorization
   if omarchy-migrate --pending >/dev/null; then
     omarchy-restart-shell || true
   fi
   omarchy-migrate
+  ensure_update_authorization
   omarchy-update-orphan-pkgs -y
 
   omarchy-update-analyze-logs "$update_log_start"
@@ -124,6 +170,7 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
 
   # Service restart helpers can need sudo. The reboot-only phase below
   # performs no privileged work.
+  ensure_update_authorization
   omarchy-update-restart --services-only
 
   omarchy-hook post-update
@@ -132,12 +179,18 @@ if [[ ${1:-} == "-y" ]] || omarchy-update-confirm; then
   mise_updated=1
   omarchy-update-mise || mise_updated=0
   # Flatpak apps from the menu are updated with everything else; like mise,
-  # a failure here must not skip the reboot prompt.
+  # a failure here, or a failure to authorize it, must not skip the reboot
+  # prompt.
   flatpak_updated=1
-  omarchy-update-flatpak || flatpak_updated=0
+  if ensure_update_authorization; then
+    omarchy-update-flatpak || flatpak_updated=0
+  else
+    flatpak_updated=0
+  fi
 
   # After the upgrade: apt's autoclean only drops .deb files the archive no
   # longer offers, and the upgrade is what makes the old ones obsolete.
+  ensure_update_authorization
   omarchy-update-pkg-prune
 
   # A hidden browser would otherwise run the version it started with until logout.

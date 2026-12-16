@@ -256,3 +256,57 @@ grep -q "update.hyprlandReboot" "$test_tmp/restart-prompts" ||
   fail "omarchy-update-restart offers a reboot when a later Hyprland PID runs a deleted binary" "$(cat "$test_tmp/restart-prompts")"
 pass "omarchy-update-restart checks every Hyprland PID for a deleted executable"
 
+
+# Lost sudo authorization (for example after an NTP clock step invalidates
+# sudo's timestamp mid-update): the next privileged step re-authenticates after
+# a warning and a desktop notification, and stops the update when that fails.
+# The upgrade drops the cached credential; the notification commands log here.
+for notify in omarchy-notification-send omarchy-notification-dismiss; do
+  cat >"$stub_bin/$notify" <<'STUB'
+#!/bin/bash
+printf '%s %s\n' "${0##*/}" "$*" >>"$STEP_LOG"
+STUB
+  chmod +x "$stub_bin/$notify"
+done
+cat >"$stub_bin/omarchy-update-system-pkgs" <<'STUB'
+#!/bin/bash
+printf 'omarchy-update-system-pkgs unattended=%s\n' "${OMARCHY_UPDATE_UNATTENDED:-}" >>"$STEP_LOG"
+/usr/bin/rm -f "$SUDO_TEST_CACHE"
+[[ ${REAUTH_FAILS:-0} != 1 ]] || : >"$SUDO_TEST_CACHE.refuse"
+STUB
+rm "$stub_bin/sudo"
+cat >"$stub_bin/sudo" <<'STUB'
+#!/bin/bash
+if [[ -e $SUDO_TEST_CACHE.refuse && $* == "true" ]]; then
+  exit 1
+fi
+exec "$SUDO_TEST_ROOT/mock/sudo" "$@"
+STUB
+chmod +x "$stub_bin/omarchy-update-system-pkgs" "$stub_bin/sudo"
+
+reset_boundary
+run_update -y || fail "an update that lost sudo and re-authenticated succeeds" "$(cat "$test_tmp/err")"
+grep -q "Sudo authorization expired" "$test_tmp/err" || fail "a lost authorization is reported in the terminal" "$(cat "$test_tmp/err")"
+python3 - "$test_tmp/steps" <<'PY' || fail "a lost authorization notifies, re-authenticates and dismisses before migrations" "$(cat "$test_tmp/steps")"
+import sys
+s = [l.split(' unattended=')[0] for l in open(sys.argv[1]).read().splitlines()]
+pkgs, migrate = s.index('omarchy-update-system-pkgs'), s.index('omarchy-migrate')
+between = s[pkgs + 1:migrate]
+assert any(l.startswith('omarchy-notification-send -u critical --sticky --transient Update needs your password') for l in between), between
+assert 'omarchy-notification-dismiss Update needs your password' in between, between
+PY
+(( $(grep -cx 'sudo true' "$SUDO_TEST_LOG") == 2 )) || fail "a lost authorization asks for the password once more" "$(cat "$SUDO_TEST_LOG")"
+pass "a lost sudo authorization is re-authenticated before migrations, with a notification that is then dismissed"
+
+reset_boundary
+rm -f "$SUDO_TEST_CACHE.refuse"
+if REAUTH_FAILS=1 run_update -y; then
+  fail "an update whose re-authentication fails must fail"
+fi
+steps_run | grep -qx 'omarchy-migrate' && fail "a failed re-authentication still ran migrations" "$(cat "$test_tmp/steps")"
+grep -q '^omarchy-update-restart unattended=' "$test_tmp/steps" && fail "a failed re-authentication still offered the reboot" "$(cat "$test_tmp/steps")"
+grep -qx 'omarchy-notification-dismiss Update needs your password' "$test_tmp/steps" || fail "a failed re-authentication left the sticky notification" "$(cat "$test_tmp/steps")"
+# The stub logs start and stop alike: two calls mean the inhibitor was released.
+(( $(grep -c '^omarchy-update-stay-awake ' "$test_tmp/steps") == 2 )) || fail "a failed re-authentication left the sleep inhibitor" "$(cat "$test_tmp/steps")"
+rm -f "$SUDO_TEST_CACHE.refuse"
+pass "a failed re-authentication stops the update before migrations"

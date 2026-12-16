@@ -96,6 +96,13 @@ wait_for_apt_transaction() {
 
 wait_for_apt_transaction
 
+# A package upgrade can revoke a temporary passwordless sudo grant while an
+# older omarchy-update stays in memory across apt's upgrade, so re-authenticate
+# once here before running pending migrations.
+if [[ ${OMARCHY_UPDATE_LOGGED:-} == "1" ]] && [[ -n $(pending_migrations) ]] && ! sudo -n true 2>/dev/null; then
+  sudo true || exit 1
+fi
+
 mkdir -p "$STATE_DIR"
 [[ -d $MIGRATIONS_DIR ]] || exit 0
 

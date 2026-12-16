@@ -406,3 +406,4 @@ Branch `oaxaca` of `santisbon/omarchy` merged Omarchy's `v4.6.1` tag (commit `9c
 Changed on the way in, rather than left out:
 
 - **The GPU memory cap:** `omarchy-apply-gpu-memory` raises the cap only when every AMD GPU is an APU. Omarchy's migration `1796559010` takes the raise back through `omarchy-boot-cmdline`; branch `oaxaca`'s `1797446998` deletes `/etc/modprobe.d/omarchy-gpu-memory.conf` and runs `update-initramfs -u` instead.
+- **Lost sudo authorization during an update:** `omarchy-update` warns, notifies and asks for the password again at the next step that needs sudo, as Omarchy's does, at branch `oaxaca`'s own sudo steps: the apt upgrade, migrations, the orphan-package cleanup, service restarts, the Flatpak update (skipped when re-authentication fails) and the package-cache prune. The pause of `archlinux-keyring-wkd-sync` that comes with it in Omarchy is left out (see the table above).
