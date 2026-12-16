@@ -91,15 +91,21 @@ git merge <new tag>
 DISTRO_ID=x DISTRO_NAME=X port/rename.sh --tree <a copy>   # proves the rename still applies
 ```
 
-To test the merge branch, set `OMARCHY_TAG` in `santisbon/oaxaca`'s `distro.conf` to the new tag
-without committing the change, rebuild `packages/desktop` from this checkout
-(`UPSTREAM_DIR=<this checkout> make build PKG=packages/desktop`), and run the boot test and the
-upgrade test (`make upgrade-test`, which upgrades the published packages to the new build in a
-chroot and runs the migrations for a seeded user). What the merge does not take goes into a
+To test the merge branch, set four values in `santisbon/oaxaca`'s `distro.conf` without committing
+the change: `OMARCHY_TAG` to the new tag, and `OMARCHY_PORT_DATE`, `OMARCHY_PORT_COUNT` and
+`OMARCHY_PORT_COMMIT` to the merge branch's last commit (its date in UTC as `YYYYMMDD`,
+`git rev-list --count <new tag>..HEAD`, `git rev-parse --short=8 HEAD`). With this checkout
+committed, `scripts/build.sh` stops the build when those three do not name its HEAD. Then rebuild
+`packages/desktop` from this checkout (`UPSTREAM_DIR=<this checkout> make build PKG=packages/desktop`)
+and run, in `santisbon/oaxaca`, `make rootfs PROFILE=desktop`, `make rootfs` and `make rootfs-test`
+(the boot test), `make upgrade-test` (the published packages upgraded to the new build in a
+chroot) and `make session-upgrade-test` (the published desktop updated inside its running session,
+which is where the migrations run). Afterwards put the four values back and run `make render`, so
+that `santisbon/oaxaca` matches its last commit again. What the merge does not take goes into a
 section of its own at the end of `PORT-REMOVALS.md`, with the reason for each.
 
-A fix released during the merge is a commit on `oaxaca`. Before that release, put `OMARCHY_TAG`
-back to the tag `oaxaca` follows, because `make release` commits every change in
+A fix released during the merge is a commit on `oaxaca`. Before that release, put the four values
+back to what `oaxaca` follows, because `make release` commits every change in
 `santisbon/oaxaca`. After that release, run `git merge oaxaca` on the merge branch, so that the
 fast-forward below stays possible.
 
