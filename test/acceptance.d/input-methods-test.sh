@@ -22,7 +22,7 @@ work=$(mktemp -d)
 config_home=${XDG_CONFIG_HOME:-$HOME/.config}
 data_home=${XDG_DATA_HOME:-$HOME/.local/share}
 paths=("$config_home/fcitx5" "$config_home/fontconfig/conf.d/50-omarchy-input-method.conf" "$data_home/dbus-1/services/org.fcitx.Fcitx5.service")
-python "$ROOT/test/acceptance.d/input-method-state.py" backup "$work/state" "${paths[@]}"
+python3 "$ROOT/test/acceptance.d/input-method-state.py" backup "$work/state" "${paths[@]}"
 
 notification_monitor=""
 cleanup() {
@@ -34,7 +34,7 @@ cleanup() {
   close_windows '^org\.omarchy\.ime-test$'
   close_windows '^org\.omarchy\.ime-test-gtk$|^org\.qt-project\.qml6?$|^chrome-.*_omarchy-ime-entry\.html-Default$'
   systemctl --user stop omarchy-fcitx5.service || status=1
-  python "$ROOT/test/acceptance.d/input-method-state.py" restore "$work/state" || status=1
+  python3 "$ROOT/test/acceptance.d/input-method-state.py" restore "$work/state" || status=1
   busctl --user call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ReloadConfig >/dev/null || status=1
   systemctl --user start omarchy-fcitx5.service || status=1
   if (( status == 0 )); then
@@ -135,7 +135,7 @@ verify_text() {
   case "$method" in
     mozc) grep -Fxq "日本語" "$work/result" || fail "$1 commits Japanese" ;;
     hangul) grep -Fxq "한글" "$work/result" || fail "$1 commits Korean" ;;
-    *) python -c 'import pathlib,sys; assert any("\u4e00" <= c <= "\u9fff" for c in pathlib.Path(sys.argv[1]).read_text())' "$work/result" || fail "$1 commits Han characters" ;;
+    *) python3 -c 'import pathlib,sys; assert any("\u4e00" <= c <= "\u9fff" for c in pathlib.Path(sys.argv[1]).read_text())' "$work/result" || fail "$1 commits Han characters" ;;
   esac
   pass "$1 commits composed text"
 }
@@ -170,7 +170,7 @@ for method in mozc hangul pinyin chewing cangjie5; do
 
   for toolkit in gtk qt browser; do
     case "$toolkit" in
-      gtk) command="python $work/entry.py"; class='^org\.omarchy\.ime-test-gtk$' ;;
+      gtk) command="python3 $work/entry.py"; class='^org\.omarchy\.ime-test-gtk$' ;;
       qt) command="qml6 $work/entry.qml"; class='^org\.qt-project\.qml6?$' ;;
       browser) command="chromium --user-data-dir=$work/chromium --no-first-run --app=file://$work/omarchy-ime-entry.html"; class='^chrome-.*_omarchy-ime-entry\.html-Default$' ;;
     esac
@@ -197,7 +197,7 @@ kill -0 "$notification_monitor" 2>/dev/null || fail "notification monitor stays 
 kill "$notification_monitor" 2>/dev/null || true
 wait "$notification_monitor" 2>/dev/null || true
 notification_monitor=""
-if ! python "$ROOT/test/acceptance.d/input-method-notifications.py" "$ARTIFACTS/input-method-notifications.log" "$initial_owner"; then
+if ! python3 "$ROOT/test/acceptance.d/input-method-notifications.py" "$ARTIFACTS/input-method-notifications.log" "$initial_owner"; then
   fail "input setup and composition produce no additional notifications" "$(cat "$ARTIFACTS/input-method-notifications.log")"
 fi
 pass "all four input engines remain quiet during setup and composition"

@@ -36,9 +36,9 @@ if ! command -v quickshell >/dev/null 2>&1; then
 fi
 
 require_command jq
-require_command python
+require_command python3
 
-python - <<'PY' || {
+python3 - <<'PY' || {
 import dbus
 import gi
 PY
@@ -67,7 +67,7 @@ QS_PID=$!
 
 OMARCHY_TRAY_MENU_EVENT_RESULT="$event_result" \
 OMARCHY_TRAY_MENU_READY="$ready" \
-  python "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$mock_log" 2>&1 &
+  python3 "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$mock_log" 2>&1 &
 MOCK_PID=$!
 
 for _ in {1..80}; do
@@ -108,7 +108,7 @@ no_menu_log="$TMPDIR/mock-sni-no-menu.log"
 
 OMARCHY_TRAY_MENU_READY="$no_menu_ready" \
 OMARCHY_TRAY_CONTEXT_MENU_RESULT="$context_menu_result" \
-  python "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$no_menu_log" 2>&1 &
+  python3 "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$no_menu_log" 2>&1 &
 NO_MENU_PID=$!
 
 for _ in {1..50}; do
@@ -156,7 +156,7 @@ rm -f "$context_menu_result"
 
 OMARCHY_TRAY_MENU_READY="$twin_ready" \
 OMARCHY_TRAY_CONTEXT_MENU_RESULT="$twin_result" \
-  python "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$TMPDIR/mock-sni-twin.log" 2>&1 &
+  python3 "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$TMPDIR/mock-sni-twin.log" 2>&1 &
 TWIN_PID=$!
 
 for _ in {1..50}; do
@@ -193,7 +193,7 @@ start_silent_item() {
   done
 }
 
-python_binary=$(readlink -f "$(command -v python)")
+python_binary=$(readlink -f "$(command -v python3)")
 start_silent_item "$python_binary"
 rm -f "$context_menu_result"
 if ! PATH="$stub_bin:$PATH" "$ROOT/bin/omarchy-tray-context-menu" wine-omarchy-test-0 || [[ ! -s $context_menu_result ]]; then

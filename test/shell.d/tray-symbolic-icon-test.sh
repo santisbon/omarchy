@@ -25,9 +25,9 @@ if ! command -v quickshell >/dev/null 2>&1; then
 fi
 
 require_command magick
-require_command python
+require_command python3
 
-python - <<'PY' || {
+python3 - <<'PY' || {
 import dbus
 import gi
 PY
@@ -121,7 +121,7 @@ OMARCHY_TRAY_ICON_NAME="omarchy-test-tray-symbolic" \
 OMARCHY_TRAY_ICON_THEME_PATH="$icons_dir" \
 OMARCHY_TRAY_MENU_EVENT_RESULT="$TMPDIR/event" \
 OMARCHY_TRAY_MENU_READY="$TMPDIR/ready" \
-  python "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$mock_log" 2>&1 &
+  python3 "$SHELL_TEST_DIR/fixtures/tray-menu-activation/mock-sni.py" >"$mock_log" 2>&1 &
 MOCK_PID=$!
 
 output=$(OMARCHY_PATH="$ROOT" \
