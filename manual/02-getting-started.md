@@ -1,6 +1,6 @@
 # Getting Started
 
-Omarchy is installed using an ISO. You can choose between a full-disk install, which takes over the entire drive, or a free-space install, which puts Omarchy in the unallocated space on a drive — that's how you dual boot alongside Windows or another OS (see [dual-boot install](50-dual-boot-install.md) — note that you'll need to turn off BitLocker in Windows first). Either way, the installation defaults to full encryption, and the full-disk option will wipe the selected drive, so be sure to take a backup before using an existing one!
+Omarchy is installed using an ISO. You can choose between a full-disk install, which takes over the entire drive, or a free-space install, which puts Omarchy in the unallocated space on a drive — that's how you dual boot alongside Windows or another OS (see [dual-boot install](50-dual-boot-install.md) — note that you'll need to turn off BitLocker in Windows first). Either way, the installation is always fully encrypted, and the full-disk option will wipe the selected drive, so be sure to take a backup before using an existing one!
 
 > **Oaxaca: works differently.** Oaxaca's ISO boots an Ubuntu live session (casper) that opens Calamares, a graphical installer, instead of Omarchy's installer. Calamares's partition page offers modes such as "Erase disk" and "Replace a partition"; its "Encrypt system" box starts checked (LUKS2, with a separate unencrypted 4 GB `/boot`), and btrfs is the default file system, with ext4 and xfs also offered.
 
@@ -8,7 +8,19 @@ Download the ISO first, put it on a USB stick (use [Rufus](https://rufus.ie/) on
 
 > **Oaxaca: added.** The website's front page, under _Check the download_, has the commands that check the ISO. gpg's "WARNING: This key is not certified with a trusted signature!" only means you haven't signed Oaxaca's key yourself; the ISO is genuine when gpg reports "Good signature" with the fingerprint shown on that page and `sha256sum` prints OK.
 
-Turn off **Secure Boot** in your UEFI settings before booting the USB stick, but leave **TPM 2.0** on. You can [set up Secure Boot](48-security.md#secure-boot) once Omarchy is installed.
+There are three ISOs, so pick the one for your machine:
+
+- **x86** for PCs with an Intel or AMD processor.
+- **ARM** for the NVIDIA DGX Spark, RTX Spark laptops from ASUS and Dell, and the Raspberry Pi 4.
+- **Snapdragon** for laptops with a Qualcomm Snapdragon processor.
+
+In mainland China, download the China edition's ISOs from [omarchy.cn](https://omarchy.cn/) instead.
+
+> **Oaxaca: works differently.** Oaxaca has one ISO, for PCs with an Intel or AMD processor (amd64), and no China edition.
+
+Omarchy supports Secure Boot, and you [set it up](48-security.md#secure-boot) once Omarchy is installed. The USB stick itself can't start with it on yet, so turn off **Secure Boot** in your UEFI settings before booting the stick, but leave **TPM 2.0** on.
+
+Not ready to install? Press `Space` on the installer's welcome screen to try the full Omarchy desktop without touching your disks. Your machine's hardware and drivers are set up for the session, so you can test Wi-Fi, sound, themes, and apps for real.
 
 > **Oaxaca: works differently.** Secure Boot can stay on or off: Oaxaca's live USB and installed system boot through Ubuntu's signed chain (shim, then Canonical's signed GRUB and kernel). Oaxaca boots in UEFI mode only. The TPM can stay on too, and Setup > Security > TPM Unlock can use the TPM to unlock the encrypted disk at boot, an opt-in that requires Secure Boot on.
 

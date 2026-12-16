@@ -8,6 +8,8 @@ Thanks to Valve's incredible work on [the proton compatibility layer](https://en
 
 All gaming installers live under _Install > Gaming_ in the Omarchy menu (`Super + Space`). If you ever want to undo one, use _Remove > Gaming_. Epic Games, Minecraft, NVIDIA GeForce NOW, Battle.net, Lutris, and Heroic are offered on x86 machines only.
 
+While a game has focus, the mouse cursor gets out of the way: it hides after a couple of seconds of sitting still, and comes back when you move the mouse. Handy when you play with a controller.
+
 > **Oaxaca: added.** With more than one monitor, a game opens at the size of the monitor you start it on.
 
 ## Steam
@@ -91,6 +93,11 @@ If a wireless controller keeps flashing after pairing, run _Install > Gaming > X
 If you've installed another kernel or held Omarchy's kernel back from updates, _Install > Gaming > Xbox Controllers_ adds Bluetooth support for use with Secure Boot off. To switch to the signed driver, go back to just Omarchy's kernel, let it update, then run `omarchy install gaming xbox-controllers`.
 
 > **Oaxaca: works differently.** The Xbox Controllers installer installs Ubuntu's `xpadneo-dkms`, a kernel module compiled on the machine, which needs a Secure Boot key (a Machine Owner Key) enrolled when Secure Boot is on. The installer then asks you to choose a one-time password and lists the steps for the next restart: if the blue screen counts down with "Press any key to perform MOK management", press a key, then choose _Enroll MOK_, _Continue_ and _Yes_, type that password, and choose _Reboot_. Ubuntu's kernel already runs Xbox controllers over USB and Bluetooth with its own drivers.
+## Gaming Tools
+
+Install MangoHud, Gamescope, and GameMode in one go by selecting _Install > Gaming > Gaming Tools_ from the Omarchy menu (`Super + Space`). Use them from a game's launch options in Steam or another launcher: `MANGOHUD=1 %command%` shows an overlay with FPS and frame times, `gamemoderun %command%` gives the game CPU priority, and `gamescope -f -- %command%` runs it in its own micro-compositor. Log out and back in after installing so GameMode can apply its priority boosts.
+
+## Moonlight (Game streaming from a PC)
 
 Install the [Moonlight client](https://github.com/moonlight-stream/moonlight-qt) by selecting _Install > Gaming > Moonlight_ from the Omarchy menu (`Super + Space`), and you can stream games from a Windows PC running [Sunshine](https://app.lizardbyte.dev/Sunshine/).
 

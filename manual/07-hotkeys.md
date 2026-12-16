@@ -183,6 +183,10 @@ Resizing uses the two keys right of 0, whatever your keyboard prints on them: `-
 
 Change/add bindings in `~/.config/hypr/bindings.lua`.
 
+On the China edition, the hotkeys for services that don't work in mainland China go to their local stand-ins: `Super + Shift + A` opens DeepSeek, `Super + Shift + Alt + A` Qwen, `Super + Shift + Y` Bilibili, `Super + Shift + S` Amap, and `Super + Shift + X` Weibo. The Spotify, Signal, HEY, WhatsApp, Google Messages, and Google Photos hotkeys are left unbound there.
+
+> **Oaxaca: removed.** Omarchy's China edition is not in Oaxaca, so these stand-ins are not either.
+
 ## Universal clipboard
 
 | Hotkey                  | Function              |
@@ -338,6 +342,7 @@ These functions must be run inside a Tmux session.
 | ------- | -------- |
 | `tdl <ai> [<second_ai>]` | Create dev layout with editor, AI, and terminal |
 | `tdlm <ai> [<second_ai>]` | Create dev layout per subdirectory |
+| `tds` | Create dev square with editor, diff watcher, terminal, and opencode |
 | `tsl <count> <command>` | Create multi-pane swarm layout |
 
 ## Ghostty Terminal
@@ -401,7 +406,7 @@ Ghostty terminal is installed using _Install > Terminal_ via the Omarchy menu.
 
 ## Quick Emojis
 
-You can use `Super + Ctrl + E` to show a complete emoji picker that'll put the selection on the clipboard or you can use these quick access options.
+You can use `Super + Ctrl + E` to show a complete emoji picker that types your pick straight into the app you're in, or you can use these quick access options.
 
 > **Oaxaca: works differently.** Caps Lock is Caps Lock on Oaxaca and no key is the Compose key, so the `CapsLock` sequences in this section and in Quick Completions below do nothing until a `compose:` option (for example `compose:caps`) is added to `kb_options` in `~/.config/hypr/input.lua`. The sequences themselves are still written to `~/.XCompose`, and `Super + Ctrl + E` works as described.
 

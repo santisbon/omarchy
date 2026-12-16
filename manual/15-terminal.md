@@ -16,7 +16,7 @@ You can also install [Wave](https://www.waveterm.dev/) under _Install > Terminal
 
 Tmux provides a consistent, programmable interface for panes, windows (aka tabs), and resumable sessions regardless of your terminal. It even works on remote hosts, so when you're SSH'ing into a server, you can use the same approach.
 
-You start a new Tmux session in a fresh terminal using `Super + Alt + Return`, and because Tmux is a persistent process, you can resume your session even if you close that terminal. Just hit `Ctrl + Space` (called the prefix key) then `s` to see all your active sessions.
+`Super + Alt + Return` opens Tmux in a fresh terminal. The first time, it starts a session called Work; because Tmux is a persistent process, closing that terminal doesn't end it, and the same hotkey drops you right back into it. Hit `Ctrl + Space` (called the prefix key) then `s` to see all your active sessions.
 
 > **Oaxaca: works differently.** Tmux is preinstalled from Ubuntu's archive (the main component) with Omarchy's configuration. Oaxaca's `~/.config/tmux/tmux.conf` turns on tmux's extended keys for every terminal that reports an `xterm*` type (Foot, Alacritty, Ghostty and Kitty), where Omarchy's `tmux.conf` turns extended keys on only for Kitty, so `Shift + Enter` reaches programs such as Claude Code inside tmux.
 
@@ -26,7 +26,7 @@ Omarchy ships with an ergonomically-optimized Tmux configuration, which has a lo
 
 Because Tmux is programmable, we can use functions to create layouts. Omarchy ships with four different functions for common developer layouts.
 
-`tdl [agent]` starts a three-way split IDE-like interface with the `$EDITOR` on the left, your chosen AI agent on the right (like `c` for opencode or `cx` for Claude or `codex` for OpenAI), and then a terminal at the bottom.
+`tdl [agent]` starts a three-way split IDE-like interface with your editor on the left, your chosen AI agent on the right (like `c` for opencode or `cx` for Claude or `codex` for OpenAI), and then a terminal at the bottom. The editor is whatever `$EDITOR` points to, so pick Neovim (or another terminal editor) under _Setup > Defaults > Editor_ first; Plain, the default on new installs, opens in its own window instead of the pane.
 
 So `tdl c` would start this (or just `ic`):
 
@@ -36,7 +36,9 @@ You can also start a second agent with `tdl c cx` (opencode + claude) (or just `
 
  ![tmux-tdl2](images/tmux-tdl2.webp)
 
-There's also `tds`, which starts a four-way square with the editor top left, a live diff watcher top right, a terminal bottom left, and opencode bottom right.
+There's also `tds`, which starts a four-way square with Neovim top left, a live diff watcher top right, a terminal bottom left, and opencode bottom right. It needs Hunk from _Install > CLI_ and OpenCode from _Install > AI > CLI_.
+
+> **Oaxaca: works differently.** Oaxaca's _Install > CLI_ has no Hunk entry, so the `tds` diff pane reports a missing `hunk` command until Hunk is installed another way.
 
 You can also start this layout configuration for every subdirectory in the current directory using `tdlm [agent]`, then navigate using `alt + 1/2/3/4/5/...`:
 

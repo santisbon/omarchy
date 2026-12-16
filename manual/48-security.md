@@ -28,7 +28,7 @@ You have two passwords on an encrypted install: the one that unlocks the drive a
 
 If you're handing your machine over to someone else, you don't have to reinstall it. Run _Remove > Factory Reset_ in the Omarchy menu, type `reset` to confirm, enter your drive encryption password if asked, and reboot. That wipes every user account and everything in `/home`, throws away all the packages and system changes you made since installation, and clears the machine's identity — network connections, host keys, and all. What comes back up is the setup wizard from the first boot, ready for its new owner to enter their own name and a password, which also unlocks the drive if it's encrypted.
 
-It works by restoring the baseline snapshot the installer takes, so it's only available on machines installed from the Omarchy ISO. And on a drive installed without encryption, as older installers allowed, a reset is deletion rather than a secure erase, so if the data was sensitive, do a fresh install instead.
+It works by restoring the baseline snapshot the installer takes, so it's only available on machines installed from the Omarchy ISO. And on a drive installed without encryption, as older installers allowed, a reset is deletion rather than a secure erase, so if the data was sensitive, do a fresh install instead. If you turned on Secure Boot, [turn it off](#turn-off-secure-boot) before the reset. A machine that was moved to systemd-boot for Secure Boot goes back to its original boot loader, so its next owner sets Secure Boot up from the start.
 
 > **Oaxaca: works differently.** Reset Computer shows only on btrfs installs and returns the machine to `@factory`, a read-only snapshot that Oaxaca's installer takes at the end of the install. A machine installed on ext4 or xfs, or by an installer older than that step, is turned away with "Reinstall from the Oaxaca ISO to make this machine resettable". The reset also deletes the previous owner's Timeshift snapshots. The first-boot form asks for keyboard, user, password, name, email, hostname and timezone, and the new owner's user password also becomes the disk encryption password.
 
@@ -52,7 +52,7 @@ While it's on, the encryption no longer protects the machine against someone who
 
 ## Secure Boot
 
-Secure Boot makes your computer check that the bootloader and kernel are signed before it starts them. Some games need it, like [Fortnite](26-gaming.md#fortnite). It works on most Intel and AMD PCs. Macs, the Steam Deck, and the HP ZBook Ultra G3a 16 are excluded. The ZBook needs a sleep workaround that conflicts with Secure Boot.
+Secure Boot makes your computer check that the bootloader and kernel are signed before it starts them. Some games need it, like [Fortnite](26-gaming.md#fortnite). It works on most Intel and AMD PCs. It isn't available on ARM machines (RTX Spark laptops, the DGX Spark, Snapdragon laptops, the Raspberry Pi), Macs, the Steam Deck, or the HP ZBook Ultra G3a 16. The ZBook needs a sleep workaround that conflicts with Secure Boot.
 
 > **Oaxaca: works differently.** Oaxaca does not have Omarchy's Secure Boot setup (`omarchy-boot-secure`, systemd-boot and Omarchy's signing keys), so _Setup > Security > Secure Boot_ and the steps in the rest of this section are not in Oaxaca. Oaxaca boots with Secure Boot on through Ubuntu's shim, GRUB and kernel, which are signed for the keys PCs ship with, so Secure Boot only needs to be on in the firmware.
 
@@ -62,7 +62,9 @@ Secure Boot makes your computer check that the bootloader and kernel are signed 
 - Run `omarchy update` and reboot if it asks you to.
 - In your UEFI settings, turn on **TPM 2.0** (often called Intel PTT or AMD fTPM) and **IOMMU** (Intel VT-d or AMD-Vi).
 - Your UEFI settings must let you clear the Secure Boot keys. Some laptops, like many Razer Blades, don't, and can't use Secure Boot yet.
-- Run `omarchy-boot-backend`. If it says `limine`, use _Setup > Security > Secure Boot_ in the Omarchy menu (`Super + Space`) instead of the steps below. It first moves your computer to systemd-boot, the boot loader Secure Boot needs, which takes two reboots and can't be undone, then walks you through turning Secure Boot on. The move deletes your older snapshots, and Windows may drop off the boot menu, so make sure your computer's own boot menu can start Windows before you begin. If that menu item isn't there, Secure Boot isn't available on this install.
+- The easiest way is _Setup > Security > Secure Boot_ in the Omarchy menu (`Super + Space`), which walks you through everything below and reopens after each reboot. If that menu item isn't there, Secure Boot isn't available on this install.
+- Before Omarchy can switch from Limine to systemd-boot for Secure Boot, the disk holding your EFI system partition must use GPT. The switch stops before making changes if it finds MBR (`dos`).
+- Run `omarchy-boot-backend` first. If it says `limine`, you have to use the menu, because it first moves your computer to systemd-boot, the boot loader Secure Boot needs. That takes two reboots and can't be undone. The move deletes your older snapshots, and Windows may drop off the boot menu, so make sure your computer's own boot menu can start Windows before you begin.
 - Hibernation doesn't work while Secure Boot is on, and some older snapshots can't be restored.
 
 ### Turn on Secure Boot

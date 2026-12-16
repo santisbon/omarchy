@@ -10,7 +10,7 @@ Each entry uses only terms defined above it.
 
 ### Omarchy and branch `oaxaca`
 
-Omarchy is the Arch Linux desktop the Oaxaca distro follows, at its release tag `v4.6.0`. Branch `oaxaca` of `santisbon/omarchy` rewrites Omarchy for Ubuntu (`PORT.md`). The sections before [Left out of the merge of Omarchy v4.0.6](#left-out-of-the-merge-of-omarchy-v406) are the audit of branch `oaxaca` against `v4.0.4` and what was restored since; each section named for a merge covers what that Omarchy tag added and branch `oaxaca` leaves out. The distro's build repository, `santisbon/oaxaca`, packages it (`packages/desktop`) and holds the distro's design documents under `docs/`.
+Omarchy is the Arch Linux desktop the Oaxaca distro follows, at its release tag `v4.6.1`. Branch `oaxaca` of `santisbon/omarchy` rewrites Omarchy for Ubuntu (`PORT.md`). The sections before [Left out of the merge of Omarchy v4.0.6](#left-out-of-the-merge-of-omarchy-v406) are the audit of branch `oaxaca` against `v4.0.4` and what was restored since; each section named for a merge covers what that Omarchy tag added and branch `oaxaca` leaves out. The distro's build repository, `santisbon/oaxaca`, packages it (`packages/desktop`) and holds the distro's design documents under `docs/`.
 
 ### stonking
 
@@ -386,3 +386,19 @@ Changed on the way in, rather than left out:
 - **Agent command-line tools:** Install > AI installs them through mise, not as packages.
 - **The dictation migration** moves Superwhisper's own shortcut to Ctrl + Alt + Space.
 - **Desktop memory protection:** the `MemoryLow` drop-ins are on; the `oomd.conf.d` part is not, as Ubuntu's systemd-oomd settings stay.
+
+## Left out of the merge of Omarchy v4.6.1
+
+Branch `oaxaca` of `santisbon/omarchy` merged Omarchy's `v4.6.1` tag (commit `9cf54d39`) on 2026-12-16. Omarchy cut `v4.6.1` from `v4.6.0` on a release branch, so the merge base is `v4.6.0`. These parts of `v4.6.1` are not on branch `oaxaca`, each for the reason given:
+
+| What | Why it is left out |
+|---|---|
+| Fixes for NVIDIA N1x, Snapdragon and Raspberry Pi machines: the ASUS ProArt P16's speaker tuning and USB4 bus numbers, the Surface Laptop Ultra's GPU module order (`omarchy-n1x-gpu-modules`), the HP OmniBook 5's sleep wakeups, the HP OmniBook 3 16-ct0's unlock prompt, the Zenbook A16's NVMe link speed, the Vivobook S 14's LCD device tree and the Snapdragon X2 microcode | The distro builds for amd64. |
+| The T2 Mac fan curve | T2 Macs are left out (see the commands section above). |
+| The systemd-boot switch's GPT check and boot-order repair, and Setup > Security > Secure Boot's reboot into UEFI settings | The distro boots Ubuntu's shim, GRUB and signed kernel, and has neither the switch nor Omarchy's Secure Boot setup. |
+| The greetd login screen's import of every SDDM autologin file | The distro keeps SDDM. |
+| The Secure Boot notice of the Epic Games installer | Install > Gaming > Epic Games is out of the menu. |
+| Pausing `archlinux-keyring-wkd-sync` during an update, and repairing pacman's keyring | The distro has no pacman keyring. |
+| Linear buffers for GCN 1 to 4 AMD GPUs (`omarchy-hw-amd-gfx6-8`, `HYPRLAND_EGL_NO_MODIFIERS`) | They work around Mesa 26.3 and Chromium 158; stonking has Mesa 26.2.4-1ubuntu1 (checked on Launchpad 2026-12-16). A candidate to add once stonking has Mesa 26.3. |
+| The `omarchy-splash` initramfs hook's stripped ICU stub | The distro keeps Plymouth. |
+| Migrations `1792977340`, `1793143637`, `1796274360`, `1796347250`, `1796567651`, `1796583325`, `1796591343` and `1796627673`, and the changes to `1793685083`, `1795945139` and `1796247972` | They serve the machines and tools above, or call pacman or Limine (`migrations/README.md`). |

@@ -79,7 +79,8 @@ omarchy_leaf_platform() {
       ;;
     hardware/n1x.sh | \
       hardware/fix-n1x-gpu-memory.sh | \
-      hardware/asus/fix-asus-proart-p14-speakers.sh)
+      hardware/asus/fix-asus-proart-p14-speakers.sh | \
+      hardware/asus/fix-asus-proart-p16-speakers.sh)
       _platform_out=aarch64-n1x
       return 0
       ;;
@@ -94,15 +95,19 @@ omarchy_leaf_platform() {
       hardware/asus/fix-asus-zenbook-a16-speakers.sh | \
       hardware/asus/fix-asus-zenbook-a16-boot.sh | \
       hardware/asus/fix-asus-zenbook-a16-wifi.sh | \
+      hardware/asus/fix-asus-zenbook-a16-nvme.sh | \
       hardware/asus/fix-asus-zenbook-a16-firmware.sh | \
       hardware/asus/fix-asus-zenbook-14-ux3480qa-audio.sh | \
       hardware/asus/fix-asus-zenbook-14-ux3480qa-boot.sh | \
       hardware/asus/fix-asus-zenbook-14-ux3480qa-power.sh | \
       hardware/asus/fix-asus-zenbook-a14-boot.sh | \
       hardware/asus/fix-asus-proart-pz13-speakers.sh | \
+      hardware/asus/vivobook-s14.sh | \
       hardware/asus/fix-asus-vivobook-s15-boot.sh | \
       hardware/asus/fix-asus-vivobook-s16-boot.sh | \
+      hardware/hp/fix-hp-omnibook-3-16-ct0-boot.sh | \
       hardware/hp/fix-hp-omnibook-3-speakers.sh | \
+      hardware/hp/fix-hp-omnibook-5-sleep.sh | \
       hardware/hp/fix-hp-omnibook-ultra-14-speakers.sh | \
       hardware/hp/fix-hp-omnibook-x14-boot.sh | \
       hardware/lenovo/fix-lenovo-ideacentre-mini-boot.sh | \
