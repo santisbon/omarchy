@@ -24,8 +24,14 @@ grep -qx "sudo tee $chrome_file" "$TEST_LOG" || fail "the install writes Chrome'
 grep -qx "omarchy-restart-browser --quiet" "$TEST_LOG" || fail "the install restarts a browser that is not running so the extension loads" "$(cat "$TEST_LOG")"
 
 : >"$TEST_LOG"
-PATH="$stub_dir:$PATH" bash "$ROOT/bin/omarchy-remove-service-1password" >/dev/null
+# The removal deletes 1Password's local data under $HOME, so it runs against a
+# home of its own: the real one must never be touched.
+fake_home="$stub_dir/home"
+mkdir -p "$fake_home/.config/1Password" "$fake_home/.1password" "$fake_home/.config/op"
+HOME="$fake_home" PATH="$stub_dir:$PATH" bash "$ROOT/bin/omarchy-remove-service-1password" >/dev/null
 grep -q "^sudo rm -f .*$chromium_file" "$TEST_LOG" || fail "the removal deletes Chromium's extension file"
 grep -q "^sudo rm -f .*$chrome_file" "$TEST_LOG" || fail "the removal deletes Chrome's extension file"
+[[ ! -e $fake_home/.config/1Password && ! -e $fake_home/.1password && ! -e $fake_home/.config/op ]] ||
+  fail "the removal deletes 1Password's local data"
 
 pass "1Password's install and removal add and remove its Chromium extension"
