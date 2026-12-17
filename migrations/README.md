@@ -15,9 +15,13 @@ call pacman, limine and snapper, and no system built from this branch ever ran t
 scripts move away from. On every merge of a new Omarchy tag, each migration the new tag adds is
 read before it can run on an installed system: one that calls pacman, limine, snapper or another
 Arch tool, or names Arch's packages, is ported (apt in place of pacman, Ubuntu's names) or
-deleted; one that only edits the user's files is kept as it comes. On 2026-11-08, 38 of the 62
-migrations here came from Omarchy's tags: 12 ported, 26 unchanged. See `PORT.md`, "Merging a new
+deleted; one that only edits the user's files is kept as it comes. On 2026-12-16, 138 of the 166
+migrations here came from Omarchy's tags: 47 ported, 91 unchanged. See `PORT.md`, "Merging a new
 Omarchy tag".
 
-A migration edits the user's files only, needs no root, and must be safe to run for a user who
-never had the old state (exit 0 when there is nothing to do).
+Most migrations edit only the user's files. A migration that changes the system (installs or
+removes a package, writes under /etc, rebuilds the initramfs) runs those commands through sudo;
+on 2026-12-16, 32 of the 166 did. When `omarchy-update` runs the migrations, `omarchy-migrate`
+asks for the sudo password again before the first pending migration if sudo's authorization was
+lost during the package upgrade. Every migration must be safe to run for a user who never had
+the old state (exit 0 when there is nothing to do).

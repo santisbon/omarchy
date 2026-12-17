@@ -380,7 +380,7 @@ Branch `oaxaca` of `santisbon/omarchy` merged Omarchy's `v4.6.0` tag (commit `1b
 
 Changed on the way in, rather than left out:
 
-- **Files (Folio):** the `folio` package conflicts with Ubuntu's `nautilus` and replaces it, because both ship `org.freedesktop.FileManager1.service`. The Yaru icon theme goes too; GTK applications use Adwaita's icons.
+- **Files (Folio):** Folio is the file manager in place of Nautilus. The `folio` package declares no conflict with Ubuntu's `nautilus`, as Omarchy's recipe declares none, and a user can install Nautilus as well; the upgrade to `folio` 0.8.5, whose D-Bus activation file had the same name as Nautilus's, removed Nautilus once (docs/6, choice 134). The Yaru icon theme goes too; GTK applications use Adwaita's icons.
 - **Kernel parameters:** the GPU memory cap and the HP ZBook Ultra G3a fixes are module options in `/etc/modprobe.d` (docs/6, choice 55); the ZBook's `iommu.passthrough=1`, a kernel parameter, is a GRUB drop-in.
 - **Local models:** podman, crun and NVIDIA's container toolkit come from Ubuntu; the engine is the distro's `oaxaca-local-ai` package.
 - **Agent command-line tools:** Install > AI installs them through mise, not as packages.
